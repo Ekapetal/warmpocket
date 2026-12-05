@@ -64,6 +64,8 @@ warmpocket/
     ├── send-test.mjs         # send a gift to a specific address (for claim testing)
     ├── make-plan.mjs         # create a recurring plan with a chosen schedule
     ├── refresh-demo.mjs      # refresh the demo records on chain
+    ├── publish-github.mjs     # upload the repository through the GitHub Contents API
+    ├── push-github.sh         # git push helper for a local terminal
     └── node_modules/         # local dependencies, do not commit
 ```
 
@@ -140,7 +142,7 @@ gno test ./...
 - [x] Genuine Gno component: the `warmpocket` realm, callable and holding funds on chain
 - [x] README explaining what the project does and how to use it (this file + Chinese version)
 - [x] Short project description (below)
-- [ ] Public code repository — create a public GitHub repo and push this folder (without `node_modules` and without any wallet file)
+- [x] Public code repository — <https://github.com/Ekapetal/warmpocket> (this folder, without `node_modules` and without any wallet file)
 - [ ] Demo video — record the 90-second script below and upload it
 - [ ] Submit on DoraHacks before **December 18, 01:00 UTC**
 
