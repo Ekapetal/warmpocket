@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WarmPocket · Gift envelopes that arrive right on time</title>
+<style>
+  :root{
+    --ink:#2d2438;
+    --muted:#85798f;
+    --paper:rgba(255,255,255,.78);
+    --line:rgba(84,60,90,.10);
+    --accent-a:#ff7a59;
+    --accent-b:#ffb36b;
+    --shadow:0 24px 70px rgba(88,54,74,.13);
+    --radius:28px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    min-height:100vh;
+    color:var(--ink);
+    font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:#fff8f3;
+    overflow-x:hidden;
+  }
+  .orb{position:fixed;border-radius:50%;filter:blur(2px);opacity:.55;pointer-events:none;z-index:0}
+  .orb.a{width:520px;height:520px;left:-180px;top:-160px;background:radial-gradient(circle at 35% 35%,#ffd9c7,#ffb4a2 45%,transparent 72%)}
+  .orb.b{width:460px;height:460px;right:-140px;top:120px;background:radial-gradient(circle at 40% 40%,#e8dcff,#c9b6ff 48%,transparent 72%)}
+  .orb.c{width:420px;height:420px;left:30%;bottom:-220px;background:radial-gradient(circle at 40% 40%,#d6f7e9,#a8e8cf 48%,transparent 72%)}
+  .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 24px 80px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:24px 0 12px;gap:16px}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.3px;color:inherit;text-decoration:none;cursor:pointer;transition:.2s;border-radius:16px}
+  .brand:hover{transform:translateY(-1px)}
+  .brand:hover .brand-mark{box-shadow:0 14px 30px rgba(255,122,89,.4)}
+  .brand-mark{
+    width:44px;height:44px;border-radius:15px;display:grid;place-items:center;font-size:22px;
+    background:linear-gradient(135deg,#ff7a59,#ffb36b);box-shadow:0 10px 24px rgba(255,122,89,.28)
+  }
+  .brand-mark svg{width:26px;height:26px;display:block}
+  .brand small{display:block;font-size:11px;color:var(--muted);font-weight:600;letter-spacing:1.4px}
+  .topbar-actions{display:flex;align-items:center;gap:10px}
+  .lang-switch{display:flex;gap:2px;padding:4px;border-radius:999px;background:rgba(244,238,240,.75)}
+  .lang-switch button{border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:800;padding:7px 11px;border-radius:999px;cursor:pointer;transition:.2s}
+  .lang-switch button.active{background:#fff;color:var(--ink);box-shadow:0 4px 12px rgba(88,54,74,.10)}
+  .wallet-btn{
+    display:inline-flex;align-items:center;gap:9px;
+    border:1px solid var(--line);background:rgba(255,255,255,.9);color:var(--ink);
+    padding:9px 18px 9px 11px;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer;
+    box-shadow:0 8px 22px rgba(88,54,74,.07);transition:.2s
+  }
+  .wallet-btn svg{width:22px;height:22px;flex:none;border-radius:50%}
+  .wallet-btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(88,54,74,.13)}
+  .wallet-btn.connected{background:linear-gradient(135deg,#e8f8f1,#d9f2e7);border-color:rgba(84,198,165,.3)}
+  .status-box{margin-top:14px;padding:16px 18px;border-radius:16px;background:rgba(255,255,255,.82);border:1px solid var(--line)}
+  .status-box h4{margin:0 0 10px;font-size:13px;font-weight:900}
+  .status-row{display:flex;justify-content:space-between;gap:12px;font-size:12px;padding:5px 0;color:var(--muted)}
+  .status-row b{color:var(--ink);font-weight:800;word-break:break-all;text-align:right}
+  .status-box ol{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:11px;line-height:1.9}
+  .status-row b.bad{color:#d0523c}
+  .status-row b.good{color:#1e9c74}
+  .status-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .status-actions .ghost-btn{padding:8px 12px}
+  .connect-help{display:none;border-color:rgba(224,92,69,.28);background:linear-gradient(135deg,#fff6f2,#fffaf6)}
+  .connect-help.show{display:block}
+
+  .hero{padding:54px 0 34px;display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:center}
+  .hero>*{min-width:0}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;
+    background:rgba(255,255,255,.8);border:1px solid var(--line);font-size:12px;font-weight:700;color:#c2684a;letter-spacing:.6px
+  }
+  .hero h1{font-size:clamp(28px,7.2vw,60px);line-height:1.14;margin:18px 0 16px;letter-spacing:-1.5px;font-weight:900;overflow-wrap:anywhere}
+  .hero h1 em{font-style:normal;background:linear-gradient(120deg,#ff6b6b,#ff9f68 45%,#8b7cf6);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lead{font-size:17px;line-height:1.85;color:var(--muted);max-width:560px;margin:0 0 22px}
+  .chips{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{padding:9px 14px;border-radius:14px;background:rgba(255,255,255,.78);border:1px solid var(--line);font-size:13px;font-weight:700;box-shadow:0 6px 18px rgba(88,54,74,.05)}
+  .hero-art{position:relative;min-height:350px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto;gap:14px;padding:4px 0}
+  .float-card{
+    position:static;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:20px;
+    padding:13px 16px;box-shadow:var(--shadow);font-size:12.5px;font-weight:700;max-width:100%;overflow-wrap:anywhere;z-index:2
+  }
+  .float-card.one{grid-column:1;grid-row:1;justify-self:start;align-self:start;transform:rotate(-6deg)}
+  .float-card.two{grid-column:1 / -1;grid-row:3;justify-self:end;align-self:end;transform:rotate(5deg)}
+  .float-card.three{grid-column:2;grid-row:1;justify-self:end;align-self:start;transform:rotate(4deg)}
+  .hero-art .envelope{grid-column:1 / -1;grid-row:2;justify-self:center;align-self:center;margin:0;z-index:1}
+  .float-card span{display:block;font-size:11px;color:var(--muted);font-weight:600;margin-top:4px}
+
+  .card{
+    background:var(--paper);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.9);
+    border-radius:var(--radius);box-shadow:var(--shadow);padding:30px
+  }
+  .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+  .section-head h2{font-size:25px;margin:0;letter-spacing:-.5px}
+  .section-head p{margin:6px 0 0;color:var(--muted);font-size:13px}
+  .workspace{display:grid;grid-template-columns:1.25fr .75fr;gap:24px;align-items:start}
+  .workspace>*{min-width:0}
+
+  .tabs{display:flex;gap:8px;background:rgba(244,238,240,.7);padding:6px;border-radius:16px;margin-bottom:22px}
+  .tab{flex:1;border:0;background:transparent;padding:12px;border-radius:12px;font-size:14px;font-weight:800;color:var(--muted);cursor:pointer;transition:.2s}
+  .tab.active{background:#fff;color:var(--ink);box-shadow:0 6px 18px rgba(88,54,74,.10)}
+  .field{margin-bottom:18px}
+  .field label{display:block;font-size:12px;font-weight:800;color:#6d6178;margin-bottom:8px;letter-spacing:.3px}
+  .input,textarea,select{
+    width:100%;border:1px solid rgba(84,60,90,.12);background:rgba(255,255,255,.85);border-radius:14px;
+    padding:13px 15px;font-size:14px;color:var(--ink);font-family:inherit;outline:none;transition:.2s
+  }
+  .input:focus,textarea:focus,select:focus{border-color:#ff9d7f;box-shadow:0 0 0 4px rgba(255,122,89,.12)}
+  textarea{resize:vertical;min-height:76px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .row.three{grid-template-columns:repeat(3,1fr)}
+  .theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .theme-chip{
+    border:1px solid var(--line);background:#fff;border-radius:16px;padding:14px 12px;cursor:pointer;
+    text-align:center;transition:.2s;font-size:12px;font-weight:800;min-height:104px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px
+  }
+  .theme-chip .emoji{display:block;font-size:22px;margin-bottom:4px;line-height:1}
+  .theme-chip small{display:block;color:var(--muted);font-weight:600;font-size:10.5px;margin-top:4px;line-height:1.55;overflow-wrap:anywhere;max-width:100%}
+  .theme-chip.active small{color:rgba(255,255,255,.92)}
+  .theme-chip.active{border-color:transparent;box-shadow:0 8px 22px rgba(88,54,74,.14);transform:translateY(-2px)}
+  .plan-fields{display:none}
+  .plan-fields.show{display:block}
+  .code-row{display:flex;gap:8px}
+  .code-row .input{flex:1}
+  .ghost-btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:0 14px;font-size:12px;font-weight:800;cursor:pointer;color:#6d6178}
+  .primary-btn{
+    width:100%;border:0;border-radius:17px;padding:16px;color:#fff;font-size:15px;font-weight:900;cursor:pointer;
+    background:linear-gradient(120deg,#ff6b6b,#ff9f68);box-shadow:0 14px 30px rgba(255,107,107,.28);transition:.2s
+  }
+  .primary-btn:hover{transform:translateY(-2px);box-shadow:0 18px 38px rgba(255,107,107,.34)}
+  .primary-btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+  .hint{font-size:11px;color:var(--muted);line-height:1.7;margin-top:12px}
+
+  .preview-card{position:sticky;top:18px;text-align:center}
+  .preview-label{font-size:11px;letter-spacing:2px;color:var(--muted);font-weight:800;margin-bottom:18px}
+  .envelope{
+    position:relative;width:100%;max-width:310px;height:210px;margin:0 auto 22px;border-radius:22px;
+    background:linear-gradient(135deg,var(--accent-a),var(--accent-b));box-shadow:0 22px 44px rgba(88,54,74,.20);
+    display:grid;place-items:center;color:#fff;overflow:hidden;transition:.4s
+  }
+  .envelope:before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.34),transparent 55%)}
+  .envelope:after{
+    content:"";position:absolute;left:0;right:0;top:0;height:104px;
+    background:linear-gradient(180deg,rgba(255,255,255,.25),rgba(255,255,255,.06));
+    clip-path:polygon(0 0,100% 0,50% 100%);opacity:.75
+  }
+  .envelope-content{position:relative;z-index:2;padding:0 22px}
+  .envelope-emoji{font-size:38px;line-height:1}
+  .envelope-title{font-size:17px;font-weight:900;margin:10px 0 4px;text-shadow:0 2px 8px rgba(0,0,0,.10)}
+  .envelope-amount{font-size:28px;font-weight:900;letter-spacing:-1px}
+  .envelope-sub{font-size:11px;opacity:.85;margin-top:6px}
+  .preview-note{font-size:13px;color:var(--muted);line-height:1.8;padding:0 12px}
+
+  .share-box{display:none;margin-top:20px;padding:18px;border-radius:18px;background:linear-gradient(135deg,#fff3ea,#f2ecff);border:1px solid rgba(255,255,255,.9)}
+  .share-box.show{display:block}
+  .share-box strong{font-size:13px}
+  .share-url{display:flex;gap:8px;margin-top:10px}
+  .share-url input{font-size:12px;flex:1;min-width:0}
+  .share-url button{white-space:nowrap;border:0;border-radius:12px;padding:0 14px;background:#2d2438;color:#fff;font-weight:800;font-size:12px;cursor:pointer}
+
+  .claim-panel{margin-top:26px;display:none}
+  .claim-panel.show{display:block}
+  .claim-hero{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+  .claim-info{flex:1;min-width:220px}
+  .claim-info h3{margin:0 0 8px;font-size:26px}
+  .claim-info p{margin:5px 0;color:var(--muted);font-size:14px}
+  .claim-info .amount{font-size:34px;font-weight:900;color:#e05c45;margin:12px 0}
+  .claim-btn{
+    border:0;border-radius:18px;padding:18px 34px;font-size:16px;font-weight:900;color:#fff;cursor:pointer;
+    background:linear-gradient(120deg,#ff6b6b,#ff9f68);box-shadow:0 14px 30px rgba(255,107,107,.28);transition:.2s
+  }
+  .claim-btn:hover{transform:translateY(-2px)}
+  .status-pill{display:inline-block;padding:6px 12px;border-radius:999px;font-size:11px;font-weight:800;background:#eef8f3;color:#2a8b6b}
+  .status-pill.warn{background:#fff1e8;color:#c96a3c}
+
+  /* Share modal — shown immediately after creation */
+  .modal{display:none;position:fixed;inset:0;z-index:120;background:rgba(45,36,56,.48);backdrop-filter:blur(7px);place-items:center;padding:20px}
+  .modal.show{display:grid}
+  .modal-card{width:min(540px,100%);background:#fff;border-radius:28px;padding:30px;box-shadow:0 30px 90px rgba(45,36,56,.3);text-align:center;animation:pop .35s ease}
+  .modal-icon{font-size:44px;line-height:1}
+  .modal-card h3{margin:10px 0 6px;font-size:20px;letter-spacing:-.3px}
+  .modal-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+  .modal-card .share-url{margin-top:18px}
+  .modal-actions{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+  .modal-actions .ghost-btn{padding:11px 16px}
+  .modal-warn{display:none;margin-top:16px;padding:12px 14px;border-radius:14px;font-size:12px;line-height:1.7;text-align:left;background:#fff1e8;color:#c96a3c;border:1px solid rgba(201,106,60,.25)}
+  .modal-warn.show{display:block}
+  .modal-warn b{display:block;margin-bottom:3px;font-size:13px}
+
+  /* Dedicated claim page — envelope & celebration */
+  body.claim-mode .hero,body.claim-mode .workspace,body.claim-mode #giftsSection,body.claim-mode #studioSection,body.claim-mode .footer{display:none!important}
+  body.claim-mode .wrap{max-width:760px;padding-bottom:36px}
+  body.claim-mode .claim-panel{margin-top:22px;padding:34px 28px;text-align:center}
+  body.claim-mode .claim-panel .section-head{justify-content:center;text-align:center}
+  body.claim-mode .claim-hero{display:block;text-align:center}
+  body.claim-mode .claim-info{min-width:0}
+  body.claim-mode .claim-btn{margin:20px auto 0}
+  body.claim-mode .topbar{padding-bottom:0}
+  .back-link{
+    display:inline-flex;align-items:center;gap:6px;margin-bottom:14px;padding:8px 14px;
+    border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.85);
+    color:#6d6178;font-size:12px;font-weight:800;text-decoration:none;transition:.2s
+  }
+  .back-link:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(88,54,74,.10);color:var(--ink)}
+  .claim-stage{position:relative;height:262px;display:grid;place-items:center;margin-bottom:12px;overflow:hidden}
+  .claim-envelope{
+    position:relative;width:236px;height:152px;border-radius:20px;cursor:pointer;
+    background:linear-gradient(135deg,#ff7a59,#ffb36b);box-shadow:0 28px 52px rgba(88,54,74,.24);
+    animation:envFloat 3.4s ease-in-out infinite;transition:transform .45s
+  }
+  .claim-envelope:before{
+    content:"";position:absolute;left:0;right:0;top:0;height:86px;z-index:3;
+    background:linear-gradient(180deg,#ffa07c,#ff8962);clip-path:polygon(0 0,100% 0,50% 100%);
+    transform-origin:top center;transition:transform .6s ease
+  }
+  .claim-envelope:after{content:"";position:absolute;inset:0;border-radius:20px;background:linear-gradient(120deg,rgba(255,255,255,.38),transparent 48%);pointer-events:none}
+  .claim-envelope.opened:before{transform:rotateX(158deg)}
+  .claim-envelope.opened{transform:translateY(-10px) scale(1.04)}
+  .env-emoji{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:40px;z-index:2;transition:transform .5s ease}
+  .claim-envelope.opened .env-emoji{transform:translateY(-44px) scale(1.22)}
+  .env-seal{position:absolute;top:50px;left:50%;transform:translateX(-50%);z-index:4;width:36px;height:36px;border-radius:50%;background:#fff1d6;color:#df6a45;display:grid;place-items:center;font-size:18px;box-shadow:0 6px 14px rgba(0,0,0,.12)}
+  .claim-caption{position:absolute;bottom:2px;font-size:12px;color:var(--muted)}
+  @keyframes envFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}
+  .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:6}
+  .confetti i{position:absolute;top:-24px;width:8px;height:13px;border-radius:2px;opacity:0;animation:confettiFall 2.7s linear forwards}
+  @keyframes confettiFall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(300px) rotate(720deg)}}
+  .claim-success{display:none;margin-top:18px;padding:24px;border-radius:20px;background:linear-gradient(135deg,#fff3ea,#f2ecff)}
+  .claim-panel.is-claimed .claim-hero{display:none}
+  .claim-panel.is-claimed .claim-success{display:block;animation:pop .45s ease}
+  .success-icon{font-size:40px;line-height:1}
+  .claim-success h3{margin:10px 0 6px;font-size:20px}
+  .claim-success p{margin:0 0 16px;color:var(--muted);font-size:13px;line-height:1.7}
+  @keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+
+  .gift-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+  .more-wrap{display:flex;justify-content:center;margin-top:18px}
+  .more-btn{padding:11px 22px;border-radius:999px;font-size:12px;font-weight:800;background:#fff}
+  .gift-card{border:1px solid var(--line);background:rgba(255,255,255,.86);border-radius:20px;padding:18px;transition:.2s;display:flex;flex-direction:column;height:100%}
+  .gift-card:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(88,54,74,.10)}
+  .gift-card .status-pill{align-self:flex-start;min-height:24px;display:inline-flex;align-items:center}
+  .gift-card h4{
+    margin:10px 0 2px;font-size:15px;line-height:1.4;min-height:42px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere
+  }
+  .gift-card .amt{font-size:20px;font-weight:900;margin:4px 0 8px;min-height:26px;line-height:1.3}
+  .gift-card .meta{font-size:11px;color:var(--muted);line-height:1.75;min-height:58px;overflow-wrap:anywhere}
+  .gift-card .card-actions{margin-top:auto;display:flex;gap:6px;flex-wrap:wrap;padding-top:10px}
+  .gift-card .card-actions .mini-btn{margin-right:0}
+  .mini-btn{border:0;border-radius:10px;padding:8px 12px;font-size:11px;font-weight:800;cursor:pointer;background:#f2edf5;color:#5d5068;margin-right:6px}
+  .mini-btn.hot{background:linear-gradient(120deg,#ff6b6b,#ff9f68);color:#fff}
+  .empty{padding:30px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed var(--line);border-radius:18px}
+
+  .studio-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .persona{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:16px;border:1px solid var(--line);background:#fff;margin-bottom:10px;cursor:pointer;transition:.2s}
+  .persona:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(88,54,74,.10)}
+  .persona.active{border-color:transparent;box-shadow:0 8px 22px rgba(88,54,74,.16);background:linear-gradient(135deg,#fff5ef,#f6f0ff)}
+  .persona .ic{font-size:24px}
+  .persona b{font-size:14px}
+  .persona p{margin:4px 0 0;font-size:12px;color:var(--muted);line-height:1.6}
+  .swatches{display:flex;gap:8px;align-items:center;margin-top:8px}
+  .swatches input[type=color]{width:42px;height:38px;border:0;background:none;padding:0;cursor:pointer}
+
+  .footer{text-align:center;color:var(--muted);font-size:12px;padding:38px 0 10px;line-height:1.9}
+  .footer a{color:#c2684a;text-decoration:none;font-weight:700}
+  #toast{
+    position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+    background:#2d2438;color:#fff;padding:13px 20px;border-radius:14px;font-size:13px;font-weight:700;
+    box-shadow:0 16px 40px rgba(0,0,0,.2);transition:.25s;z-index:99;max-width:90vw;text-align:center
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  @media(max-width:900px){
+    .hero{grid-template-columns:1fr;padding-top:32px}
+    .hero-art{display:none}
+    .workspace{grid-template-columns:1fr}
+    .preview-card{position:static}
+    .studio-grid{grid-template-columns:1fr}
+    .row.three{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:560px){
+    .wrap{padding:0 16px 60px}
+    .card{padding:22px;border-radius:22px}
+    .theme-grid{grid-template-columns:repeat(2,1fr)}
+    .row,.row.three{grid-template-columns:1fr}
+    .topbar{flex-wrap:wrap}
+    .topbar-actions{flex-wrap:wrap}
+    .input,textarea,select{font-size:16px}
+    .hero p.lead{font-size:15px}
+    .hero h1{margin:14px 0 12px}
+    .share-url{flex-wrap:wrap}
+    .share-url input{flex:1 1 100%}
+    .share-url button{width:100%;padding:12px}
+    .modal{padding:12px}
+    .modal-card{padding:22px 18px;border-radius:22px}
+    .modal-actions .ghost-btn{flex:1 1 auto}
+    body.claim-mode .claim-panel{padding:26px 18px}
+    .claim-stage{height:236px}
+    .claim-envelope{width:212px;height:138px}
+    .claim-envelope:before{height:78px}
+    .env-emoji svg{width:50px;height:50px}
+    .claim-btn{width:100%;padding:16px 20px}
+    .gift-card{padding:16px}
+    .theme-chip{min-height:96px;padding:12px 8px}
+    .back-link{width:100%;justify-content:center}
+  }
+</style>
+<link rel="stylesheet" href="envelope-styles.css" />
+</head>
+<body>
+<div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
+
+<div class="wrap">
+  <header class="topbar">
+    <a class="brand" id="brandHome" href="index.html" title="Back to home">
+      <div class="brand-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="19" width="32" height="21" rx="5" fill="#fff"/><rect x="6" y="14" width="36" height="9" rx="4" fill="#fff" opacity=".94"/><path d="M24 14v26" stroke="#ff7a59" stroke-width="3.4" stroke-linecap="round"/><path d="M24 14c-6.8 0-10.2-2.2-10.2-5.4 0-3.1 4.4-4.4 6.7-1.4 1.2 1.5 3.5 4.5 3.5 6.8Z" fill="#fff"/><path d="M24 14c6.8 0 10.2-2.2 10.2-5.4 0-3.1-4.4-4.4-6.7-1.4-1.2 1.5-3.5 4.5-3.5 6.8Z" fill="#fff"/><circle cx="24" cy="14" r="2.4" fill="#ff7a59"/></svg></div>
+      <div>WarmPocket<small>GIFT ENVELOPES ON CHAIN</small></div>
+    </a>
+    <div class="topbar-actions">
+      <div class="lang-switch" id="langSwitch">
+        <button type="button" data-lang="en" class="active">EN</button>
+        <button type="button" data-lang="zh">中文</button>
+      </div>
+      <button class="wallet-btn" id="walletBtn">
+        <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <g clip-path="url(#adenaClip)">
+            <path d="M8 16C12.4183 16 16 12.4183 16 8C16 3.58172 12.4183 0 8 0C3.58172 0 0 3.58172 0 8C0 12.4183 3.58172 16 8 16Z" fill="#0059FF"/>
+            <path d="M9.15363 4.13565C8.80368 3.51248 8.02873 3.29888 7.42271 3.65857C6.81668 4.01827 6.60914 4.81504 6.95911 5.43821L10.3274 11.4359C10.6774 12.0591 11.4523 12.2727 12.0583 11.913C12.6644 11.5533 12.8719 10.7565 12.5219 10.1333L9.15363 4.13565Z" fill="url(#adenaGrad)"/>
+            <path d="M10.381 6.35472C9.24621 5.74305 8.48706 6.58306 8.15521 7.09233C8.10217 7.17274 8.05322 7.25587 8.00849 7.34139C7.98493 7.38503 7.97213 7.41546 7.96743 7.42581C7.96273 7.43623 7.96743 7.42581 7.96743 7.42929L7.52862 8.20838L5.7154 11.4363C5.54743 11.7354 5.27075 11.9537 4.94624 12.0431C4.62172 12.1325 4.27595 12.0857 3.98499 11.913C3.69403 11.7403 3.48171 11.4559 3.39474 11.1223C3.30778 10.7887 3.35328 10.4332 3.52126 10.134L6.65835 4.54808L6.88985 4.13292C7.00124 3.93514 7.16137 3.77101 7.35412 3.65707C7.5468 3.54313 7.76529 3.4834 7.98765 3.48389H8.03674C8.25931 3.48375 8.478 3.54393 8.67068 3.65836C8.86343 3.7728 9.02343 3.93744 9.13448 4.13569L10.381 6.35472Z" fill="white"/>
+          </g>
+          <defs>
+            <linearGradient id="adenaGrad" x1="12.2602" y1="12.3481" x2="7.5" y2="3.5" gradientUnits="userSpaceOnUse"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0.3"/></linearGradient>
+            <clipPath id="adenaClip"><rect width="16" height="16" fill="white"/></clipPath>
+          </defs>
+        </svg>
+        <span id="walletBtnLabel" data-i18n="connectWallet">Connect Adena Wallet</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <div class="eyebrow" data-i18n="eyebrow">✦ Care that can be claimed — and arrives right on time</div>
+      <h1 data-i18n-html="heroTitle">Put your heart into<br><em>an envelope that keeps time</em></h1>
+      <p class="lead" data-i18n="lead">Send a gift envelope to a friend — share the link, one tap to claim. Or set up a growth fund, allowance, or reward that unlocks monthly, quarterly, or yearly. You choose the timing, the amount, and the people.</p>
+      <div class="chips">
+        <div class="chip" data-i18n="chip1">🎁 Instant gift</div>
+        <div class="chip" data-i18n="chip2">🌱 Growth fund</div>
+        <div class="chip" data-i18n="chip3">📅 Recurring care</div>
+        <div class="chip" data-i18n="chip4">↩️ Cancel &amp; refund anytime</div>
+      </div>
+    </div>
+    <div class="hero-art">
+      <div class="float-card one"><span data-i18n="float1Title">💌 Delivered</span><span data-i18n="float1Sub">Shanghai · 2 min ago</span></div>
+      <div class="float-card two"><span data-i18n="float2Title">🌱 Installment 3 of the growth fund</span><span data-i18n="float2Sub">Next claim: Dec 25</span></div>
+      <div class="float-card three"><span data-i18n="float3Title">✨ Envelope opened</span><span data-i18n="float3Sub">Verifiable on chain</span></div>
+      <div class="envelope" style="width:230px;height:160px">
+        <div class="envelope-content">
+          <div class="envelope-emoji">🎁</div>
+          <div class="envelope-title" data-i18n="defaultTitle">A little something, just for you</div>
+          <div class="envelope-amount">8.88 GNOT</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="workspace">
+    <div class="card" id="createCard">
+      <div class="section-head">
+        <div><h2 data-i18n="createTitle">Create your WarmPocket</h2><p data-i18n="createSub">Pick an audience theme, set the amount, and get a claim link</p></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-kind="instant" id="tabInstant" data-i18n="tabInstant">🎁 Instant gift</button>
+        <button class="tab" data-kind="plan" id="tabPlan" data-i18n="tabPlan">📅 Recurring care</button>
+      </div>
+
+      <div class="field">
+        <label data-i18n="themeLabel">Audience theme</label>
+        <div class="theme-grid" id="themeGrid"></div>
+      </div>
+
+      <div class="field">
+        <label data-i18n="titleLabel">Title</label>
+        <input class="input" id="titleInput" data-i18n-ph="titlePlaceholder" placeholder="e.g. A coffee for the weekend" value="A little something, just for you" />
+      </div>
+      <div class="field">
+        <label data-i18n="messageLabel">Message (shown on the claim page)</label>
+        <textarea id="messageInput" data-i18n-ph="messagePlaceholder" placeholder="Write something warm…">May today bring you a little joy.</textarea>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label data-i18n="amountLabel">Amount (GNOT)</label>
+          <input class="input" id="amountInput" type="number" min="0.000001" step="0.000001" value="1" />
+        </div>
+        <div class="field">
+          <label data-i18n="recipientLabel">Claimer address (leave blank for link-only)</label>
+          <input class="input" id="recipientInput" data-i18n-ph="recipientPlaceholder" placeholder="g1... or leave blank" />
+        </div>
+      </div>
+
+      <div class="plan-fields" id="planFields">
+        <div class="row three">
+          <div class="field">
+            <label data-i18n="periodLabel">Frequency</label>
+            <select id="periodSelect">
+              <option value="1" data-i18n="periodMonthly">Monthly</option>
+              <option value="3" data-i18n="periodQuarterly">Quarterly</option>
+              <option value="12" data-i18n="periodYearly">Yearly</option>
+            </select>
+          </div>
+          <div class="field">
+            <label data-i18n="installmentsLabel">Installments</label>
+            <input class="input" id="installmentsInput" type="number" min="1" max="240" value="12" />
+          </div>
+          <div class="field">
+            <label data-i18n="startLabel">First claim date</label>
+            <input class="input" id="startInput" type="date" />
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label data-i18n="startTimeLabel">First claim time</label>
+            <input class="input" id="startTimeInput" type="time" step="60" />
+          </div>
+          <div class="field">
+            <label data-i18n="tzLabel">Standard time (time zone)</label>
+            <select id="tzSelect"></select>
+          </div>
+        </div>
+        <div class="hint" id="startPreview"></div>
+        <div class="hint" data-i18n="planHint">Leave the first claim date empty to allow immediate claiming. Later installments follow calendar months. Unclaimed funds stay in the contract, and the creator can cancel and reclaim the balance at any time.</div>
+      </div>
+
+      <div class="field">
+        <label data-i18n="codeLabel">Claim code / on-chain passphrase</label>
+        <div class="code-row">
+          <input class="input" id="codeInput" data-i18n-ph="codePlaceholder" placeholder="Auto-generate if blank" />
+          <button class="ghost-btn" id="genCodeBtn" data-i18n="genCode">Generate</button>
+        </div>
+      </div>
+
+      <button class="primary-btn" id="createBtn" data-i18n="createBtn">Create WarmPocket &amp; get link</button>
+      <div class="hint" id="createHint" data-i18n="createHintDemo">Without a wallet you are in demo mode: experience the full flow without any on-chain transaction. Connect Adena to create for real.</div>
+
+      <div class="status-box" id="walletStatus"></div>
+      <div class="status-box connect-help" id="connectHelp">
+        <h4 data-i18n="connectHelpTitle">Not connected yet? Do this</h4>
+        <ol>
+          <li data-i18n="connectHelp1">1. Click the blue Adena icon in the browser toolbar.</li>
+          <li data-i18n="connectHelp2">2. In the Adena popup, choose Approve / 允许 to allow this site.</li>
+          <li data-i18n="connectHelp3">3. Unlock the wallet and switch the network to Onyx testnet.</li>
+          <li data-i18n="connectHelp4">4. Come back to this page and press Connect again.</li>
+        </ol>
+        <div class="status-actions">
+          <button class="ghost-btn" id="retryConnectBtn" data-i18n="connectRetry">Try connecting again</button>
+        </div>
+      </div>
+      <div class="status-box">
+        <h4 data-i18n="setupTitle">How to connect</h4>
+        <ol>
+          <li data-i18n="setup1">1. Install the Adena browser extension at adena.app.</li>
+          <li data-i18n="setup2">2. Unlock it and switch the network to Onyx testnet (onyx-1).</li>
+          <li data-i18n="setup3">3. Click "Connect Adena Wallet" here and approve the popup.</li>
+          <li data-i18n="setup4">4. This page must be opened over http:// or https:// (not file://).</li>
+        </ol>
+        <div class="status-actions">
+          <button class="ghost-btn" id="refreshStatusBtn" data-i18n="refreshStatus">Re-check status</button>
+          <button class="ghost-btn" id="copyUrlBtn" data-i18n="copyPageUrl">Copy page URL</button>
+          <a class="ghost-btn" href="https://adena.app/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none" data-i18n="adenaSite">Adena official site ↗</a>
+        </div>
+        <div class="hint" data-i18n="demoStillWorks">Demo mode still works without a wallet.</div>
+      </div>
+
+      <!-- A share modal with the claim link appears immediately after creation. -->
+    </div>
+
+    <aside class="card preview-card">
+      <div class="preview-label" data-i18n="previewLabel">LIVE PREVIEW</div>
+      <div class="envelope" id="previewEnvelope">
+        <div class="envelope-content">
+          <div class="envelope-emoji" id="previewEmoji">🎁</div>
+          <div class="envelope-title" id="previewTitle">A little something, just for you</div>
+          <div class="envelope-amount" id="previewAmount">1.00 GNOT</div>
+          <div class="envelope-sub" id="previewSub">Family Warmth · Instant gift</div>
+        </div>
+      </div>
+      <div class="preview-note" id="previewNote">A little surprise for the people at home.</div>
+    </aside>
+  </section>
+
+  <section class="card claim-panel" id="claimPanel">
+    <a class="back-link" id="backHomeTop" href="index.html" data-i18n="backToHome">← Back to home</a>
+    <div class="claim-stage">
+      <div class="confetti" id="confetti"></div>
+      <div class="claim-envelope" id="claimEnvelope" role="button" tabindex="0" title="Tap to open">
+        <div class="env-emoji" id="claimEmoji"></div>
+        <div class="env-seal">✦</div>
+      </div>
+      <div class="claim-caption" data-i18n="claimTapHint">Tap the envelope to reveal your gift</div>
+    </div>
+    <div class="section-head"><div><h2 data-i18n="claimTitle">Someone sent you a WarmPocket</h2><p data-i18n="claimSub">Funds transfer directly from the on-chain contract</p></div><span class="status-pill" id="claimStatus" data-i18n="pending">Ready to claim</span></div>
+    <div class="claim-hero">
+      <div class="claim-info">
+        <h3 id="claimGiftTitle">—</h3>
+        <p id="claimMessage">—</p>
+        <div class="amount" id="claimAmount">—</div>
+        <p id="claimMeta">—</p>
+      </div>
+      <button class="claim-btn" id="claimBtn" data-i18n="claimBtn">🎁 Claim now</button>
+    </div>
+    <div class="claim-success" id="claimSuccess">
+      <div class="success-icon">🎉</div>
+      <h3 data-i18n="claimSuccessTitle">Envelope opened!</h3>
+      <p data-i18n="claimSuccessSub">Your GNOT is on its way to your wallet.</p>
+      <a class="ghost-btn" id="backHomeSuccess" href="index.html" data-i18n="backHome">Create your own WarmPocket</a>
+    </div>
+  </section>
+
+  <section class="card" id="giftsSection" style="margin-top:26px">
+    <div class="section-head">
+      <div><h2 data-i18n="giftsTitle">My WarmPockets</h2><p data-i18n="giftsSub">Sent by me, claimed by me, and every installment in progress</p></div>
+      <button class="ghost-btn" id="refreshBtn" data-i18n="refresh">Refresh</button>
+    </div>
+    <div class="gift-grid" id="giftGrid"><div class="empty" data-i18n="loading">Loading…</div></div>
+    <div class="more-wrap"><button class="ghost-btn more-btn" id="moreGiftsBtn" style="display:none" data-i18n="showMore">Show more</button></div>
+  </section>
+
+  <section class="card" id="studioSection" style="margin-top:26px">
+    <div class="section-head"><div><h2 data-i18n="studioTitle">Theme studio</h2><p data-i18n="studioSub">Define colors, names, and tone for different people in your life</p></div></div>
+    <div class="studio-grid">
+      <div>
+        <div class="persona" data-theme="family" role="button" tabindex="0"><div class="ic">🎁</div><div><b data-i18n="persona1Name">Family Warmth</b><p data-i18n="persona1Desc">For parents, partners, and family. Homely tone, warm colors.</p></div></div>
+        <div class="persona" data-theme="lover" role="button" tabindex="0"><div class="ic">💗</div><div><b data-i18n="persona2Name">Sweet Love</b><p data-i18n="persona2Desc">For the one you love. Everyday favor and small romances.</p></div></div>
+        <div class="persona" data-theme="kids" role="button" tabindex="0"><div class="ic">🌱</div><div><b data-i18n="persona3Name">Growing Up</b><p data-i18n="persona3Desc">A monthly growth fund that grows with them.</p></div></div>
+        <div class="persona" data-theme="colleague" role="button" tabindex="0"><div class="ic">🎉</div><div><b data-i18n="persona4Name">Team &amp; Colleagues</b><p data-i18n="persona4Desc">Bonuses, allowances, and thanks — crisp and professional.</p></div></div>
+        <div class="persona" data-theme="community" role="button" tabindex="0"><div class="ic">✨</div><div><b data-i18n="persona5Name">Community</b><p data-i18n="persona5Desc">Rewards and giveaways with a sense of ritual.</p></div></div>
+      </div>
+      <div>
+        <div class="field"><label data-i18n="customNameLabel">Custom theme name</label><input class="input" id="customName" value="My WarmPocket" /></div>
+        <div class="field"><label data-i18n="audienceLabel">Audience name</label><input class="input" id="customAudience" value="For someone special" /></div>
+        <div class="field"><label data-i18n="emojiLabel">Icon</label><input class="input" id="customEmoji" value="🎨" /></div>
+        <div class="row">
+          <div class="field"><label data-i18n="primaryLabel">Primary color</label><div class="swatches"><input type="color" id="customA" value="#8b7cf6" /></div></div>
+          <div class="field"><label data-i18n="secondaryLabel">Secondary color</label><div class="swatches"><input type="color" id="customB" value="#ff9ec4" /></div></div>
+        </div>
+        <button class="primary-btn" id="saveThemeBtn" data-i18n="saveTheme">Save &amp; apply theme</button>
+        <button class="ghost-btn" id="resetThemeBtn" style="width:100%;margin-top:8px;padding:12px" data-i18n="resetTheme">Reset to defaults</button>
+        <div class="hint" data-i18n="themeHint">Custom themes are stored in this browser only and do not affect the on-chain contract.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer">
+    <span data-i18n="footerText">WarmPocket · On-chain gift envelopes and recurring care plans on Gno.land</span><br />
+    <a href="https://latest.testnets.gno.land/r/g1l4ummjltcfraqysyklw3vchf2vwl85fqnssupe/warmpocket" target="_blank" data-i18n="footerLink">View on-chain contract ↗</a>
+  </div>
+</div>
+
+<div class="modal" id="shareModal">
+  <div class="modal-card">
+    <div class="modal-icon">🎉</div>
+    <h3 data-i18n="shareTitle">Your WarmPocket is ready — share the link</h3>
+    <p data-i18n="shareModalSub">Copy this link and send it to a friend. They open it and claim in one tap.</p>
+    <div class="modal-warn" id="shareWarn">
+      <b data-i18n="shareWarnTitle">Demo mode — nothing was sent on chain</b>
+      <span id="shareWarnText"></span>
+    </div>
+    <div class="share-url">
+      <input class="input" id="shareUrl" readonly />
+      <button id="copyBtn" data-i18n="copy">Copy</button>
+    </div>
+    <div class="modal-actions">
+      <button class="ghost-btn" id="modalConnectBtn" data-i18n="connectWallet">Connect Adena Wallet</button>
+      <button class="ghost-btn" id="openShareBtn" data-i18n="openClaim">Open claim page</button>
+      <button class="ghost-btn" id="closeShareBtn" data-i18n="gotIt">Got it</button>
+    </div>
+    <div class="hint" data-i18n="shareHint">Your friend opens the link, connects a wallet, and taps Claim. You can also send just the claim code.</div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const RPC = 'https://rpc.onyx.testnets.gno.land:443';
+const PKG = 'gno.land/r/g1l4ummjltcfraqysyklw3vchf2vwl85fqnssupe/warmpocket';
+const DEMO_KEY = 'warmpocket_demo_gifts_v1';
+const THEME_KEY = 'warmpocket_custom_theme_v1';
+const LANG_KEY = 'warmpocket_lang';
+const TZ_OPTIONS = [
+  ['local','Local time'],
+  ['UTC','UTC (GMT+0)'],
+  ['Asia/Shanghai','China Standard Time (GMT+8)'],
+  ['Asia/Hong_Kong','Hong Kong, China (GMT+8)'],
+  ['Asia/Singapore','Singapore (GMT+8)'],
+  ['Asia/Tokyo','Tokyo (GMT+9)'],
+  ['Asia/Seoul','Seoul (GMT+9)'],
+  ['Europe/London','London (GMT+0 / GMT+1)'],
+  ['Europe/Paris','Central Europe (GMT+1 / GMT+2)'],
+  ['America/New_York','New York (GMT-5 / GMT-4)'],
+  ['America/Chicago','Chicago (GMT-6 / GMT-5)'],
+  ['America/Los_Angeles','Los Angeles (GMT-8 / GMT-7)'],
+  ['Australia/Sydney','Sydney (GMT+10 / GMT+11)']
+];
+const GIFT_SVG = `<svg viewBox="0 0 48 48" aria-hidden="true">
+  <rect x="8" y="19" width="32" height="21" rx="5" fill="#ffffff"/>
+  <rect x="6" y="14" width="36" height="9" rx="4" fill="#ffffff" opacity=".94"/>
+  <path d="M24 14v26" stroke="#ff7a59" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M24 14c-6.8 0-10.2-2.2-10.2-5.4 0-3.1 4.4-4.4 6.7-1.4 1.2 1.5 3.5 4.5 3.5 6.8Z" fill="#ffffff"/>
+  <path d="M24 14c6.8 0 10.2-2.2 10.2-5.4 0-3.1-4.4-4.4-6.7-1.4-1.2 1.5-3.5 4.5-3.5 6.8Z" fill="#ffffff"/>
+  <circle cx="24" cy="14" r="2.4" fill="#ff7a59"/>
+</svg>`;
+
+const I18N = {
+  en: {
+    connectWallet:'Connect Adena Wallet',
+    eyebrow:'✦ Care that can be claimed — and arrives right on time',
+    heroTitle:'Put your heart into<br><em>an envelope that keeps time</em>',
+    lead:'Send a gift envelope to a friend — share the link, one tap to claim. Or set up a growth fund, allowance, or reward that unlocks monthly, quarterly, or yearly. You choose the timing, the amount, and the people.',
+    chip1:'🎁 Instant gift', chip2:'🌱 Growth fund', chip3:'📅 Recurring care', chip4:'↩️ Cancel & refund anytime',
+    float1Title:'💌 Delivered', float1Sub:'Shanghai · 2 min ago',
+    float2Title:'🌱 Installment 3 of the growth fund', float2Sub:'Next claim: Dec 25',
+    float3Title:'✨ Envelope opened', float3Sub:'Verifiable on chain',
+    defaultTitle:'A little something, just for you', defaultMessage:'May today bring you a little joy.',
+    createTitle:'Create your WarmPocket', createSub:'Pick an audience theme, set the amount, and get a claim link',
+    tabInstant:'🎁 Instant gift', tabPlan:'📅 Recurring care', themeLabel:'Audience theme',
+    titleLabel:'Title', titlePlaceholder:'e.g. A coffee for the weekend',
+    messageLabel:'Message (shown on the claim page)', messagePlaceholder:'Write something warm…',
+    amountLabel:'Amount (GNOT)', recipientLabel:'Claimer address (leave blank for link-only)', recipientPlaceholder:'g1... or leave blank',
+    periodLabel:'Frequency', periodMonthly:'Monthly', periodQuarterly:'Quarterly', periodYearly:'Yearly',
+    installmentsLabel:'Installments', startLabel:'First claim date',
+    startTimeLabel:'First claim time', tzLabel:'Standard time (time zone)',
+    startPreviewEmpty:'Pick a date to see the exact unlock moment.',
+    startPreviewText:'First claim unlocks at {when}', startPreviewTz:'Time zone: {tz}',
+    planHint:'Leave the first claim date empty to allow immediate claiming. Later installments follow calendar months. Unclaimed funds stay in the contract, and the creator can cancel and reclaim the balance at any time.',
+    codeLabel:'Claim code / on-chain passphrase', codePlaceholder:'Auto-generate if blank', genCode:'Generate',
+    createBtn:'Create WarmPocket & get link',
+    createHintDemo:'Without a wallet you are in demo mode: experience the full flow without any on-chain transaction. Connect Adena to create for real.',
+    createHintLive:'Adena connected: creating and claiming are real on-chain transactions. Gas and storage deposit are paid by your wallet.',
+    shareTitle:'Your WarmPocket is ready — share the link', copy:'Copy',
+    shareModalSub:'Copy this link and send it to a friend. They open it and claim in one tap.',
+    shareWarnTitle:'Demo mode — nothing was sent on chain',
+    shareWarnFile:'This page was opened as a local file, so the wallet cannot attach. The link below only works inside this browser and cannot be shared. Open http://127.0.0.1:8777/index.html in a normal browser, connect Adena, then create again.',
+    shareWarnHttp:'No wallet connected, so this WarmPocket was stored in this browser only — no funds were locked on chain. Connect Adena and create again to get a shareable on-chain link.',
+    createAgain:'Wallet connected — press Create again to send it on chain',
+    gotIt:'Got it', copyLink:'Copy link',
+    shareHint:'Your friend opens the link, connects a wallet, and taps Claim. You can also send just the claim code.',
+    previewLabel:'LIVE PREVIEW', previewPlan:'care plan',
+    claimTitle:'Someone sent you a WarmPocket', claimSub:'Funds transfer directly from the on-chain contract',
+    claimTapHint:'Tap the envelope to reveal your gift',
+    claimSuccessTitle:'Envelope opened!', claimSuccessSub:'Your GNOT is on its way to your wallet.',
+    backHome:'Create your own WarmPocket', backToHome:'← Back to home', needConnectClaim:'Connect Adena to claim this on-chain gift',
+    pending:'Ready to claim', claimed:'Claimed', canceled:'Canceled', paid:'Paid {paid}/{total}',
+    claimBtn:'🎁 Claim now', claimNotFound:'No WarmPocket found for this code', fallbackMessage:'A little something, just for you.',
+    nextClaim:'Next claim', oneTime:'one-time claim', claimCode:'Claim code',
+    giftsTitle:'My WarmPockets', giftsSub:'Sent by me, claimed by me, and every installment in progress', refresh:'Refresh',
+    loading:'Loading…', emptyGifts:'No WarmPockets yet. Create one, or open a claim link from a friend.',
+    openClaim:'Open claim page', cancelRefund:'Cancel & refund',
+    showMore:'Show more ({n} more)', showLess:'Show less',
+    refunded:'Canceled — unclaimed balance returned to the creator', oneTimePeriod:'one-time',
+    studioTitle:'Theme studio', studioSub:'Define colors, names, and tone for different people in your life',
+    persona1Name:'Family Warmth', persona1Desc:'For parents, partners, and family. Homely tone, warm colors.',
+    persona2Name:'Sweet Love', persona2Desc:'For the one you love. Everyday favor and small romances.',
+    persona3Name:'Growing Up', persona3Desc:'A monthly growth fund that grows with them.',
+    persona4Name:'Team & Colleagues', persona4Desc:'Bonuses, allowances, and thanks — crisp and professional.',
+    persona5Name:'Community', persona5Desc:'Rewards and giveaways with a sense of ritual.',
+    customNameLabel:'Custom theme name', audienceLabel:'Audience name', emojiLabel:'Icon',
+    primaryLabel:'Primary color', secondaryLabel:'Secondary color',
+    saveTheme:'Save & apply theme', resetTheme:'Reset to defaults', themeReset:'Custom theme reset to defaults',
+    customSavedOther:'Saved for the other language view — this one keeps its own wording.',
+    themeHint:'Custom themes are stored in this browser only and do not affect the on-chain contract.',
+    footerText:'WarmPocket · On-chain gift envelopes and recurring care plans on Gno.land', footerLink:'View on-chain contract ↗',
+    installAdena:'Adena wallet not detected. Please install the extension first.',
+    noWalletAddress:'Could not read the wallet address', walletConnected:'Wallet connected',
+    chainQueryError:'On-chain query unavailable:', emptyQuery:'Empty query result', txRejected:'Transaction rejected',
+    adenaMissing:'Please install the Adena wallet extension', adenaNeedConnect:'Please connect Adena first',
+    creating:'Creating…', invalidAmount:'Please enter a valid amount', invalidCode:'Claim code must be 6-64 letters, digits, underscores or hyphens',
+    demoCreated:'Demo mode: WarmPocket created (not on chain)', instantCreated:'Created on chain successfully',
+    planCreatedOnChain:'Recurring plan created on chain', linkCopied:'Link copied', giftMissing:'WarmPocket not found',
+    demoClaimed:'Demo mode: claimed successfully (not on chain)', claimSuccess:'Claimed — GNOT sent to your wallet',
+    themeApplied:'Theme saved and applied', themePicked:'Theme applied — preview updated above',
+    connecting:'Connecting to Adena…', accountRead:'Account authorized — reading address…',
+    noAdena:'Adena extension not detected. Install it from adena.app, then reload this page.',
+    connectRejected:'Connection request was rejected or timed out. Approve the Adena popup and try again.',
+    connectFailed:'Connection failed:', wrongNetwork:'Adena is on {net}. Switch to the Onyx testnet (onyx-1) to sign transactions.',
+    walletStatus:'Wallet status', statusExtension:'Adena extension', statusAccount:'Account', statusNetwork:'Network',
+    statusApi:'Adena API',
+    detected:'Detected', notDetected:'Not detected', authorized:'Authorized', notAuthorized:'Not connected',
+    refreshStatus:'Re-check status', demoStillWorks:'Demo mode still works without a wallet.',
+    setupTitle:'How to connect', setup1:'1. Install the Adena browser extension at adena.app.',
+    setup2:'2. Unlock it and switch the network to Onyx testnet (onyx-1).',
+    setup3:'3. Click "Connect Adena Wallet" here and approve the popup.',
+    setup4:'4. This page must be opened over http:// or https:// (not file://).',
+    connectHelpTitle:'Not connected yet? Do this',
+    connectHelp1:'1. Click the blue Adena icon in the browser toolbar.',
+    connectHelp2:'2. In the Adena popup, choose Approve / Allow to authorize this site.',
+    connectHelp3:'3. Unlock the wallet and switch the network to Onyx testnet.',
+    connectHelp4:'4. Come back to this page and press Connect again.',
+    connectRetry:'Try connecting again',
+    addressCopied:'Address copied',
+    fileProtocol:'file:// (unsupported)', fileProtocolToast:'Browser extensions cannot inject into file:// pages. Open this page through a local web server.',
+    fileHint:'You opened this file directly. Adena cannot attach to file:// pages. Run a local server (python -m http.server 8000) and open http://localhost:8000/index.html.',
+    injectHint:'Adena is installed but not injecting into this page. If you are inside an embedded preview, open the page in a normal browser tab. If you are already in a browser, allow site access in the Adena extension and reload.',
+    approveHint:'Extension found. Click Connect and approve the Adena popup to authorize this site.',
+    copyPageUrl:'Copy page URL', adenaSite:'Adena official site ↗', pageUrlCopied:'Page URL copied — paste it into your browser address bar'
+  },
+  zh: {
+    connectWallet:'连接 Adena 钱包',
+    eyebrow:'✦ 心意可被领取，也可以准时抵达',
+    heroTitle:'把心意，装进一个<br><em>会准时的红包</em>',
+    lead:'发一个红包给朋友，把链接丢过去，点开就能领。也可以设置成成长基金、工资或奖励，每月、每季度、每年自动到达领取日——时间、金额、人群，都由你定义。',
+    chip1:'🎁 即领红包', chip2:'🌱 成长基金', chip3:'📅 周期奖励', chip4:'↩️ 随时取消退款',
+    float1Title:'💌 已送达', float1Sub:'上海 · 2 分钟前',
+    float2Title:'🌱 第 3 期成长基金', float2Sub:'下次领取 12 月 25 日',
+    float3Title:'✨ 暖袋已开启', float3Sub:'链上可验证',
+    defaultTitle:'一份刚刚好的心意', defaultMessage:'愿你今天有一点点开心。',
+    createTitle:'创建你的暖袋', createSub:'选择人群主题，填写金额，生成专属领取链接',
+    tabInstant:'🎁 即领红包', tabPlan:'📅 周期心意', themeLabel:'选择主题人群',
+    titleLabel:'标题', titlePlaceholder:'例如：周末的一杯奶茶',
+    messageLabel:'祝福语（会显示在领取页）', messagePlaceholder:'写点暖心的话吧…',
+    amountLabel:'金额（GNOT）', recipientLabel:'指定领取地址（留空则凭链接领取）', recipientPlaceholder:'g1... 可留空',
+    periodLabel:'领取周期', periodMonthly:'每月', periodQuarterly:'每季度', periodYearly:'每年',
+    installmentsLabel:'期数', startLabel:'首次领取日',
+    startTimeLabel:'首次领取时间', tzLabel:'标准时间（时区）',
+    startPreviewEmpty:'选择日期后，这里会显示准确的解锁时刻。',
+    startPreviewText:'首次领取解锁时间：{when}', startPreviewTz:'时区：{tz}',
+    planHint:'首次领取日可留空，表示创建后立即可领。后续每期按自然月推进，未领取的资金始终由合约保管，创建者可随时取消并取回余额。',
+    codeLabel:'专属领取码 / 链接口令', codePlaceholder:'留空将自动生成', genCode:'随机生成',
+    createBtn:'创建暖袋并生成链接',
+    createHintDemo:'未连接钱包时进入演示模式：体验完整流程，但不会上链。连接 Adena 后即可真实创建。',
+    createHintLive:'已连接 Adena：创建与领取都会真实上链。Gas 与存储押金由钱包支付。',
+    shareTitle:'暖袋已就绪，把链接发给朋友吧', copy:'复制',
+    shareModalSub:'复制这条链接发给朋友，对方打开后点一下即可领取。',
+    shareWarnTitle:'演示模式：本次没有上链发送',
+    shareWarnFile:'当前页面以本地文件方式打开，钱包无法接入。下面的链接只在本机浏览器有效，不能分享给他人。请在普通浏览器中打开 http://127.0.0.1:8777/index.html，连接 Adena 后重新创建。',
+    shareWarnHttp:'未连接钱包，这份暖袋只保存在本机浏览器，没有在链上锁定资金。连接 Adena 后重新创建，即可获得可分享的链上链接。',
+    createAgain:'钱包已连接——再次点击「创建」即可上链发送',
+    gotIt:'知道了', copyLink:'复制链接',
+    shareHint:'朋友打开链接、连接钱包并点击领取即可。你也可以把领取码单独发给他。',
+    previewLabel:'实时预览', previewPlan:'心意',
+    claimTitle:'有人送你一份暖袋', claimSub:'资金由链上合约直接转给你',
+    claimTapHint:'点一下红包，看看里面是什么',
+    claimSuccessTitle:'红包已打开！', claimSuccessSub:'GNOT 正在前往你的钱包。',
+    backHome:'也创建一份自己的暖袋', backToHome:'← 返回主页', needConnectClaim:'请先连接 Adena 钱包，领取这份链上红包',
+    pending:'待领取', claimed:'已领取', canceled:'已取消', paid:'已领 {paid}/{total} 期',
+    claimBtn:'🎁 立即领取', claimNotFound:'没有找到这个暖袋', fallbackMessage:'一份心意，请查收。',
+    nextClaim:'下次领取', oneTime:'一次性领取', claimCode:'领取码',
+    giftsTitle:'我的暖袋', giftsSub:'我发出的、我领取的，以及每一期的领取进度', refresh:'刷新列表',
+    loading:'加载中…', emptyGifts:'还没有暖袋。创建一个，或打开朋友发来的领取链接。',
+    openClaim:'打开领取页', cancelRefund:'取消退款',
+    showMore:'展开更多（还有 {n} 条）', showLess:'收起',
+    refunded:'已取消，未领取余额已退回创建者', oneTimePeriod:'一次性',
+    studioTitle:'主题工坊', studioSub:'为不同人群定义自己的颜色、称呼和祝福语气',
+    persona1Name:'家庭暖心', persona1Desc:'给父母、伴侣与家人。语气家常，颜色温暖。',
+    persona2Name:'恋人甜蜜', persona2Desc:'给爱人。强调偏爱与日常的小浪漫。',
+    persona3Name:'孩子成长', persona3Desc:'按月发放的成长基金，陪伴感优先。',
+    persona4Name:'伙伴同事', persona4Desc:'项目奖金、工资与感谢，保持清爽专业。',
+    persona5Name:'粉丝社群', persona5Desc:'回馈与奖励，带一点仪式感和收藏感。',
+    customNameLabel:'自定义主题名称', audienceLabel:'专属称呼', emojiLabel:'图标',
+    primaryLabel:'主色', secondaryLabel:'辅色',
+    saveTheme:'保存并应用主题', resetTheme:'恢复默认', themeReset:'自定义主题已恢复默认',
+    customSavedOther:'该文案已保存到另一种语言视图，当前语言保留自己的措辞。',
+    themeHint:'自定义主题保存在本机浏览器，不影响链上合约逻辑。',
+    footerText:'暖袋 WarmPocket · 基于 Gno.land 的真实链上红包与周期赠与协议', footerLink:'查看链上合约 ↗',
+    installAdena:'未检测到 Adena 钱包，请先安装扩展',
+    noWalletAddress:'无法读取钱包地址', walletConnected:'钱包已连接',
+    chainQueryError:'链上查询暂不可用：', emptyQuery:'空查询结果', txRejected:'交易被拒绝',
+    adenaMissing:'请先安装 Adena 钱包扩展', adenaNeedConnect:'请先连接 Adena 钱包',
+    creating:'正在创建…', invalidAmount:'请输入有效金额', invalidCode:'领取码仅限 6-64 位字母、数字、下划线或短横线',
+    demoCreated:'演示模式：暖袋已创建（未上链）', instantCreated:'链上创建成功',
+    planCreatedOnChain:'链上周期计划创建成功', linkCopied:'链接已复制', giftMissing:'暖袋不存在',
+    demoClaimed:'演示模式：领取成功（未上链）', claimSuccess:'领取成功，GNOT 已转入你的钱包',
+    themeApplied:'主题已保存并应用', themePicked:'主题已应用，上方预览已更新',
+    connecting:'正在连接 Adena…', accountRead:'钱包已授权，正在读取地址…',
+    noAdena:'未检测到 Adena 扩展。请从 adena.app 安装后刷新页面。',
+    connectRejected:'连接请求被拒绝或超时。请在 Adena 弹窗中批准后重试。',
+    connectFailed:'连接失败：', wrongNetwork:'Adena 当前网络为 {net}。请切换到 Onyx 测试网（onyx-1）后再签名。',
+    walletStatus:'钱包状态', statusExtension:'Adena 扩展', statusAccount:'账户', statusNetwork:'网络',
+    statusApi:'Adena 接口',
+    detected:'已检测', notDetected:'未检测', authorized:'已授权', notAuthorized:'未连接',
+    refreshStatus:'重新检测', demoStillWorks:'没有钱包也可以继续使用演示模式。',
+    setupTitle:'连接步骤', setup1:'1. 从 adena.app 安装 Adena 浏览器扩展。',
+    setup2:'2. 解锁钱包，并将网络切换到 Onyx 测试网（onyx-1）。',
+    setup3:'3. 点击本页的「连接 Adena 钱包」，在弹出的窗口中批准。',
+    setup4:'4. 本页必须通过 http:// 或 https:// 打开，不能用 file://。',
+    connectHelpTitle:'还没连上？按这几步操作',
+    connectHelp1:'1. 点击浏览器工具栏上的蓝色 Adena 图标。',
+    connectHelp2:'2. 在 Adena 弹窗中选择「允许 / Approve」，授权本站。',
+    connectHelp3:'3. 解锁钱包，并把网络切换到 Onyx 测试网。',
+    connectHelp4:'4. 回到本页，再次点击「连接钱包」。',
+    connectRetry:'重新尝试连接',
+    addressCopied:'地址已复制',
+    fileProtocol:'file://（不支持）', fileProtocolToast:'浏览器扩展无法注入 file:// 页面。请通过本地服务器打开本页。',
+    fileHint:'你是直接双击打开的文件。Adena 无法在 file:// 页面注入。请运行本地服务器（python -m http.server 8000），再打开 http://localhost:8000/index.html。',
+    injectHint:'Adena 已安装，但未注入到当前页面。如果你在嵌入预览面板中，请在普通浏览器标签页中打开本页；如果已在浏览器中，请在 Adena 扩展中允许访问本站后刷新。',
+    approveHint:'已检测到扩展。点击连接并在 Adena 弹窗中批准，即可授权本站。',
+    copyPageUrl:'复制页面地址', adenaSite:'Adena 官网 ↗', pageUrlCopied:'页面地址已复制，请粘贴到浏览器地址栏打开'
+  }
+};
+
+const THEMES = {
+  family:   { emoji:'🎁', a:'#ff7a59', b:'#ffb36b', i18n:{ en:{name:'Family Warmth', audience:'A little surprise for the people at home'}, zh:{name:'家庭暖心', audience:'给家里人的一笔小惊喜'} } },
+  lover:    { emoji:'💗', a:'#ff6b9a', b:'#ffb3c9', i18n:{ en:{name:'Sweet Love', audience:'Turn everyday favor into something claimable'}, zh:{name:'恋人甜蜜', audience:'把日常的偏爱，变成一份可领取的甜'} } },
+  kids:     { emoji:'🌱', a:'#54c6a5', b:'#a8e6a1', i18n:{ en:{name:'Growing Up', audience:'A monthly growth fund, growing with you'}, zh:{name:'孩子成长', audience:'每月一份成长基金，陪你慢慢长大'} } },
+  colleague:{ emoji:'🎉', a:'#5b9cf6', b:'#8ed0ff', i18n:{ en:{name:'Team & Colleagues', audience:'Thanks for the hard work — please accept this'}, zh:{name:'伙伴同事', audience:'辛苦啦，这份感谢请查收'} } },
+  community:{ emoji:'✨', a:'#8b7cf6', b:'#c3a4ff', i18n:{ en:{name:'Community', audience:'Thanks for being here — this one is for you'}, zh:{name:'粉丝社群', audience:'感谢一路同行，这是你的专属回馈'} } },
+  custom:   { emoji:'🎨', a:'#8b7cf6', b:'#ff9ec4', i18n:{ en:{name:'Custom', audience:'For someone special'}, zh:{name:'自定义', audience:'给特别的人'} } }
+};
+
+// Canonical wording per language for the custom theme, plus a script detector
+// that keeps the English interface free of Chinese text.
+const CUSTOM_DEFAULTS = {
+  en: { name:'Custom', audience:'For someone special' },
+  zh: { name:'自定义', audience:'给特别的人' }
+};
+const hasCJK = (s) => /[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/.test(String(s || ''));
+
+function detectLang() {
+  const q = new URLSearchParams(location.search).get('lang');
+  if (q === 'zh' || q === 'en') return q;
+  return localStorage.getItem(LANG_KEY) === 'zh' ? 'zh' : 'en';
+}
+let lang = detectLang();
+const t = (key) => (I18N[lang][key] !== undefined ? I18N[lang][key] : I18N.en[key] !== undefined ? I18N.en[key] : key);
+const themeInfo = (key) => {
+  const th = THEMES[key] || THEMES.custom;
+  return th.i18n[lang] || th.i18n.en;
+};
+const themeName = (key) => themeInfo(key).name;
+const themeAudience = (key) => themeInfo(key).audience;
+// On-chain records keep the language they were written in. When the English
+// view meets a record stored in Chinese, fall back to the English wording.
+const displayTitle = (gift) => {
+  const title = String((gift && gift.title) || '').split('｜')[0].trim();
+  if (lang === 'en' && hasCJK(title)) return t('defaultTitle');
+  return title || t('defaultTitle');
+};
+const displayMessage = (gift) => {
+  const parts = String((gift && gift.title) || '').split('｜');
+  const msg = (parts[1] || '').trim();
+  if (lang === 'en' && hasCJK(msg)) return themeAudience(gift.theme) || t('fallbackMessage');
+  return msg || themeAudience(gift.theme) || t('fallbackMessage');
+};
+
+let currentKind = 'instant';
+let currentTheme = 'family';
+let walletAddress = '';
+let walletChainId = '';
+let demoMode = true;
+let currentClaimGift = null;
+let claimOnChain = false;
+let cachedGifts = [];
+let giftsExpanded = false;
+let lastDefaults = { title:'', message:'', customName:'', customAudience:'' };
+
+const $ = (id) => document.getElementById(id);
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (ugnot) => (Number(ugnot) / 1000000).toFixed(2) + ' GNOT';
+const fmtDate = (unix) => new Date(unix * 1000).toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-US', { year:'numeric', month:'short', day:'numeric' });
+const fmtDateTime = (unix) => new Date(unix * 1000).toLocaleString(lang === 'zh' ? 'zh-CN' : 'en-US', { year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+const fmtDateTimeIn = (unix, tz) => {
+  try {
+    return new Intl.DateTimeFormat(lang === 'zh' ? 'zh-CN' : 'en-US', { year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit', timeZone: tz }).format(new Date(unix * 1000));
+  } catch (e) { return fmtDateTime(unix); }
+};
+
+function browserTimeZone() {
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; }
+  catch (e) { return 'UTC'; }
+}
+function tzOffsetLabel(tz) {
+  try {
+    const part = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'shortOffset' }).formatToParts(new Date()).find(p => p.type === 'timeZoneName');
+    return part ? part.value : '';
+  } catch (e) { return ''; }
+}
+// Convert a wall-clock date/time expressed in the chosen time zone to a Unix timestamp.
+function zonedTimeToUnix(dateStr, timeStr, tz) {
+  if (!dateStr) return 0;
+  const dp = dateStr.split('-').map(Number);
+  const tp = (timeStr || '00:00').split(':').map(Number);
+  const Y = dp[0], M = dp[1], D = dp[2], h = tp[0] || 0, m = tp[1] || 0;
+  if (!tz || tz === 'local') return Math.floor(new Date(Y, M - 1, D, h, m, 0).getTime() / 1000);
+  const want = Date.UTC(Y, M - 1, D, h, m, 0);
+  let ts = want;
+  for (let i = 0; i < 3; i++) {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: tz, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23' }).formatToParts(new Date(ts));
+    const get = (t) => Number(parts.find(p => p.type === t).value);
+    const got = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'), get('second'));
+    const diff = want - got;
+    ts += diff;
+    if (!diff) break;
+  }
+  return Math.floor(ts / 1000);
+}
+function initTimeZones() {
+  const sel = $('tzSelect');
+  if (!sel) return;
+  const local = browserTimeZone();
+  const localLabel = (lang === 'zh' ? '本地时间' : 'Local time') + ' · ' + local + ' (' + tzOffsetLabel(local) + ')';
+  sel.innerHTML = TZ_OPTIONS.map(o => {
+    const label = o[0] === 'local' ? localLabel : o[1];
+    return '<option value="' + o[0] + '">' + escapeHtml(label) + '</option>';
+  }).join('');
+}
+function updateStartPreview() {
+  const box = $('startPreview');
+  if (!box) return;
+  const dateStr = $('startInput').value;
+  if (!dateStr) { box.textContent = t('startPreviewEmpty'); return; }
+  const tz = $('tzSelect').value || 'local';
+  const ts = zonedTimeToUnix(dateStr, $('startTimeInput').value, tz);
+  const zone = tz === 'local' ? browserTimeZone() : tz;
+  box.textContent = t('startPreviewText').replace('{when}', fmtDateTimeIn(ts, zone)) + ' · ' + t('startPreviewTz').replace('{tz}', zone);
+}
+
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 3600);
+}
+
+function applyI18n() {
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.title = lang === 'zh' ? '暖袋 WarmPocket · 把心意装进会准时的红包' : 'WarmPocket · Gift envelopes that arrive right on time';
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    if (el.id === 'walletBtnLabel' && walletAddress) return;
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll('#langSwitch button').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+}
+
+function syncHomeLinks() {
+  const href = 'index.html' + (lang === 'zh' ? '?lang=zh' : '');
+  ['brandHome','backHomeTop','backHomeSuccess'].forEach(id => { const el = $(id); if (el) el.href = href; });
+  const brand = $('brandHome');
+  if (brand) brand.title = lang === 'zh' ? '返回主页' : 'Back to home';
+}
+
+function syncDefaultTexts(first) {
+  const ti = $('titleInput'), mi = $('messageInput');
+  if (first || ti.value === lastDefaults.title) { ti.value = t('defaultTitle'); lastDefaults.title = ti.value; }
+  if (first || mi.value === lastDefaults.message) { mi.value = t('defaultMessage'); lastDefaults.message = mi.value; }
+  const cn = $('customName'), ca = $('customAudience'), info = themeInfo('custom');
+  if (first || cn.value === lastDefaults.customName) { cn.value = info.name; lastDefaults.customName = info.name; }
+  if (first || ca.value === lastDefaults.customAudience) { ca.value = info.audience; lastDefaults.customAudience = info.audience; }
+}
+
+function setLang(next) {
+  if (next === lang) return;
+  lang = next;
+  localStorage.setItem(LANG_KEY, lang);
+  try {
+    const u = new URL(location.href);
+    if (lang === 'zh') u.searchParams.set('lang', 'zh'); else u.searchParams.delete('lang');
+    history.replaceState(null, '', u);
+  } catch (e) { /* ignore URL errors */ }
+  applyI18n();
+  syncHomeLinks();
+  syncDefaultTexts(false);
+  renderThemes();
+  updateWalletStatus();
+  updatePreview();
+  initTimeZones();
+  updateStartPreview();
+  if (currentClaimGift) renderClaim(currentClaimGift);
+  renderGiftCards();
+}
+
+function loadCustomTheme() {
+  const d = CUSTOM_DEFAULTS;
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(THEME_KEY) || 'null'); } catch (e) { s = null; }
+  const names = (s && s.names) || {}, audiences = (s && s.audiences) || {};
+  let enName = names.en || d.en.name;
+  let enAudience = audiences.en || d.en.audience;
+  // The English view must always stay English — drop any Chinese stored there.
+  if (hasCJK(enName)) enName = d.en.name;
+  if (hasCJK(enAudience)) enAudience = d.en.audience;
+  THEMES.custom.i18n = {
+    en: { name: enName, audience: enAudience },
+    zh: { name: names.zh || d.zh.name, audience: audiences.zh || d.zh.audience }
+  };
+  THEMES.custom.emoji = (s && s.emoji) || '🎨';
+  THEMES.custom.a = (s && s.a) || '#8b7cf6';
+  THEMES.custom.b = (s && s.b) || '#ff9ec4';
+}
+
+function loadDemoGifts() {
+  try { return JSON.parse(localStorage.getItem(DEMO_KEY) || '[]'); }
+  catch (e) { return []; }
+}
+function saveDemoGifts(list) { localStorage.setItem(DEMO_KEY, JSON.stringify(list)); }
+
+function randomCode() {
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function applyTheme(key) {
+  if (!THEMES[key]) return;
+  currentTheme = key;
+  renderThemes();
+  updatePreview();
+  toast(t('themePicked'));
+}
+
+function renderThemes() {
+  const grid = $('themeGrid');
+  grid.innerHTML = Object.keys(THEMES).map(k => {
+    const th = THEMES[k], info = themeInfo(k);
+    return '<button class="theme-chip' + (k === currentTheme ? ' active' : '') + '" data-theme="' + k + '" style="' + (k === currentTheme ? 'background:linear-gradient(135deg,' + th.a + ',' + th.b + ');color:#fff' : '') + '">' +
+      '<span class="emoji">' + th.emoji + '</span>' + escapeHtml(info.name) + '<small>' + escapeHtml(info.audience) + '</small></button>';
+  }).join('');
+  grid.querySelectorAll('.theme-chip').forEach(btn => {
+    btn.onclick = () => applyTheme(btn.dataset.theme);
+  });
+  document.querySelectorAll('#studioSection .persona').forEach(card => {
+    card.classList.toggle('active', card.dataset.theme === currentTheme);
+    card.onclick = () => applyTheme(card.dataset.theme);
+    card.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); applyTheme(card.dataset.theme); } };
+  });
+}
+
+function periodText(period) {
+  if (period === 1) return t('periodMonthly');
+  if (period === 3) return t('periodQuarterly');
+  if (period === 12) return t('periodYearly');
+  return t('oneTimePeriod');
+}
+
+function statusText(g) {
+  if (g.canceled) return t('canceled');
+  if (g.kind === 'instant') return g.claimed ? t('claimed') : t('pending');
+  return t('paid').replace('{paid}', g.paid).replace('{total}', g.installments);
+}
+
+function updatePreview() {
+  const th = THEMES[currentTheme];
+  $('previewEnvelope').style.setProperty('--accent-a', th.a);
+  $('previewEnvelope').style.setProperty('--accent-b', th.b);
+  $('previewEmoji').textContent = th.emoji;
+  const title = $('titleInput').value.trim();
+  $('previewTitle').textContent = title || t('defaultTitle');
+  const amount = parseFloat($('amountInput').value || '0');
+  $('previewAmount').textContent = (amount ? amount.toFixed(2) : '0.00') + ' GNOT';
+  $('previewSub').textContent = themeName(currentTheme) + ' · ' + (currentKind === 'plan' ? periodText(Number($('periodSelect').value)) + ' ' + t('previewPlan') : t('chip1').replace('🎁 ', ''));
+  $('previewNote').textContent = themeAudience(currentTheme);
+}
+
+function setKind(kind) {
+  currentKind = kind;
+  $('tabInstant').classList.toggle('active', kind === 'instant');
+  $('tabPlan').classList.toggle('active', kind === 'plan');
+  $('planFields').classList.toggle('show', kind === 'plan');
+  updatePreview();
+}
+
+async function qeval(expr) {
+  const data = '"' + btoa(unescape(encodeURIComponent(expr))) + '"';
+  const url = RPC + '/abci_query?path=' + encodeURIComponent('"vm/qeval"') + '&data=' + encodeURIComponent(data);
+  const res = await fetch(url);
+  const json = await res.json();
+  const base = json.result && json.result.response && json.result.response.ResponseBase;
+  if (base && base.Error) throw new Error(t('chainQueryError') + ' ' + (base.Log || '').split('\n')[0]);
+  if (!base || !base.Data) throw new Error(t('emptyQuery'));
+  return decodeURIComponent(escape(atob(base.Data)));
+}
+
+function unwrap(text) {
+  const s = String(text).trim();
+  let m = s.match(/^\("([\s\S]*)"\s+string\)$/);
+  if (m) return m[1].replace(/\\"/g, '"');
+  m = s.match(/^\((\d+)\s+int(?:64)?\)$/);
+  if (m) return m[1];
+  return s;
+}
+
+function parseGift(raw) {
+  const f = String(raw).split('|');
+  if (f.length < 16) return null;
+  return {
+    id:f[0], kind:f[1], sender:f[2], recipient:f[3], code:f[4],
+    title:f[5].replace(/&#124;/g,'|').replace(/&#59;/g,';'), theme:f[6],
+    amount:Number(f[7]), remaining:Number(f[8]), period:Number(f[9]),
+    installments:Number(f[10]), paid:Number(f[11]), nextDue:Number(f[12]),
+    created:Number(f[13]), claimed:f[14]==='1', canceled:f[15]==='1'
+  };
+}
+
+async function adenaCall(func, args, sendUgnot) {
+  if (!window.adena) throw new Error(t('adenaMissing'));
+  if (!walletAddress) throw new Error(t('adenaNeedConnect'));
+  const message = {
+    type: '/vm.m_call',
+    value: { caller: walletAddress, send: sendUgnot > 0 ? sendUgnot + 'ugnot' : '', pkg_path: PKG, func, args }
+  };
+  // Adena builds differ in the wrapper shape for contract calls. Try the
+  // documented shape first, then the alternatives, and stop immediately when
+  // the user actively rejects the request.
+  const attempts = [
+    { messages: [message], memo: 'WarmPocket', gasFee: 1, gasWanted: 30000000 },
+    { tx: { messages: [message], memo: 'WarmPocket' }, isNotification: true },
+    { msgs: [message], memo: 'WarmPocket', fee: { gas_fee: 1, gas_wanted: 30000000 } }
+  ];
+  let lastError = null;
+  for (let i = 0; i < attempts.length; i++) {
+    try {
+      const res = await window.adena.DoContract(attempts[i]);
+      if (res && res.code !== undefined && Number(res.code) !== 0) {
+        lastError = new Error(res.message || t('txRejected'));
+        if (/reject|denied|cancel/i.test(String(res.message || ''))) throw lastError;
+        continue;
+      }
+      return res;
+    } catch (e) {
+      lastError = e;
+      const msg = String((e && e.message) || e || '');
+      if (/reject|denied|cancel/i.test(msg) || i === attempts.length - 1) throw e;
+    }
+  }
+  throw lastError || new Error(t('txRejected'));
+}
+
+// Adena returns { code, status, type, message, data: { address, chainId, ... } }.
+// Older builds sometimes expose the fields at the top level, so accept both.
+function extractAccount(acc) {
+  const d = acc && typeof acc === 'object' ? acc : {};
+  const data = d.data && typeof d.data === 'object' ? d.data : d;
+  return {
+    code: d.code !== undefined ? Number(d.code) : 0,
+    status: d.status || '',
+    address: data.address || (data.account && data.account.address) || '',
+    chainId: data.chainId || data.chain_id || ''
+  };
+}
+
+function updateWalletStatus() {
+  const box = $('walletStatus');
+  if (!box) return;
+  const present = !!window.adena;
+  const fileProtocol = location.protocol === 'file:';
+  const extText = fileProtocol ? t('fileProtocol') : (present ? t('detected') : t('notDetected'));
+  const extClass = (present && !fileProtocol) ? 'good' : 'bad';
+  const accText = walletAddress ? walletAddress.slice(0, 10) + '…' : t('notAuthorized');
+  const accClass = walletAddress ? 'good' : 'bad';
+  const networkText = walletChainId || '—';
+  const apiMethods = ['AddEstablish','GetAccount','DoContract'];
+  const missing = present ? apiMethods.filter(m => typeof window.adena[m] !== 'function') : [];
+  const apiText = present ? (missing.length ? 'missing: ' + missing.join(', ') : 'AddEstablish · GetAccount · DoContract') : '—';
+  const hint = fileProtocol ? t('fileHint')
+    : (!present ? t('injectHint') : (walletAddress ? '' : t('approveHint')));
+  box.innerHTML =
+    '<div class="status-row"><span data-i18n="statusExtension">' + t('statusExtension') + '</span><b class="' + extClass + '">' + escapeHtml(extText) + '</b></div>' +
+    '<div class="status-row"><span data-i18n="statusAccount">' + t('statusAccount') + '</span><b class="' + accClass + '">' + escapeHtml(accText) + '</b></div>' +
+    '<div class="status-row"><span data-i18n="statusNetwork">' + t('statusNetwork') + '</span><b>' + escapeHtml(networkText) + '</b></div>' +
+    '<div class="status-row"><span data-i18n="statusApi">' + t('statusApi') + '</span><b class="' + (present && !missing.length ? 'good' : 'bad') + '">' + escapeHtml(apiText) + '</b></div>' +
+    (hint ? '<div class="hint">' + escapeHtml(hint) + '</div>' : '');
+  const rows = box.querySelectorAll('.status-row span');
+  rows[0].dataset.i18n = 'statusExtension';
+  rows[1].dataset.i18n = 'statusAccount';
+  rows[2].dataset.i18n = 'statusNetwork';
+  rows[3].dataset.i18n = 'statusApi';
+}
+
+async function readAccount() {
+  try {
+    return extractAccount(await window.adena.GetAccount());
+  } catch (e) {
+    return { code: 1, status: (e && e.message) || String(e), address: '', chainId: '' };
+  }
+}
+
+function withTimeout(promise, ms) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
+  ]);
+}
+
+async function connectWallet() {
+  if (location.protocol === 'file:') { toast(t('fileProtocolToast')); updateWalletStatus(); return; }
+  if (!window.adena) { toast(t('injectHint')); updateWalletStatus(); return; }
+  try {
+    toast(t('connecting'));
+    // An already authorized site returns an account without any popup.
+    let acc = await readAccount();
+    let establishError = '';
+    if (acc.code !== 0 || !acc.address) {
+      if (typeof window.adena.AddEstablish === 'function') {
+        try { await withTimeout(window.adena.AddEstablish('WarmPocket'), 60000); }
+        catch (e) { establishError = (e && e.message) ? e.message : String(e); }
+        acc = await readAccount();
+        if (!establishError && acc.status) establishError = acc.status;
+      }
+    }
+    if (acc.code !== 0 || !acc.address) {
+      toast(t('connectRejected') + (establishError ? ' (' + establishError + ')' : ''));
+      $('connectHelp').classList.add('show');
+      updateWalletStatus();
+      return;
+    }
+    $('connectHelp').classList.remove('show');
+    toast(t('accountRead'));
+    if (acc.chainId && acc.chainId !== 'onyx-1' && !String(acc.chainId).toLowerCase().includes('onyx')) {
+      toast(t('wrongNetwork').replace('{net}', acc.chainId));
+    }
+    walletAddress = acc.address;
+    walletChainId = acc.chainId;
+    demoMode = false;
+    $('walletBtnLabel').textContent = acc.address.slice(0, 8) + '…' + acc.address.slice(-6);
+    $('walletBtnLabel').removeAttribute('data-i18n');
+    $('walletBtn').classList.add('connected');
+    $('createHint').textContent = t('createHintLive');
+    updateWalletStatus();
+    toast(t('walletConnected'));
+    await loadGifts();
+  } catch (e) {
+    toast(t('connectFailed') + ' ' + (e && e.message ? e.message : String(e)));
+    $('connectHelp').classList.add('show');
+    updateWalletStatus();
+  }
+}
+
+function demoGiftFromForm(code, title, amount) {
+  return {
+    id:'DEMO-' + code, code, kind:currentKind, sender:walletAddress || 'demo',
+    recipient:$('recipientInput').value.trim(), title, theme:currentTheme,
+    amount, remaining: amount * (currentKind === 'plan' ? Number($('installmentsInput').value) : 1),
+    period: currentKind === 'plan' ? Number($('periodSelect').value) : 0,
+    installments: currentKind === 'plan' ? Number($('installmentsInput').value) : 1,
+    paid:0, nextDue: currentKind === 'plan' ? ($('startInput').value ? zonedTimeToUnix($('startInput').value, $('startTimeInput').value, $('tzSelect').value) : Math.floor(Date.now()/1000)) : 0,
+    created: Math.floor(Date.now()/1000), claimed:false, canceled:false
+  };
+}
+
+async function createGift() {
+  const btn = $('createBtn');
+  btn.disabled = true;
+  btn.textContent = t('creating');
+  try {
+    const amountGNOT = parseFloat($('amountInput').value);
+    if (!(amountGNOT > 0)) throw new Error(t('invalidAmount'));
+    const amount = Math.round(amountGNOT * 1000000);
+    const title = $('titleInput').value.trim() || t('defaultTitle');
+    const message = $('messageInput').value.trim();
+    const combined = message ? title + '｜' + message : title;
+    const recipient = $('recipientInput').value.trim();
+    let code = $('codeInput').value.trim();
+    if (!code) { code = randomCode(); $('codeInput').value = code; }
+    if (!/^[A-Za-z0-9_-]{6,64}$/.test(code)) throw new Error(t('invalidCode'));
+
+    if (demoMode) {
+      const list = loadDemoGifts();
+      list.push(demoGiftFromForm(code, combined, amount));
+      saveDemoGifts(list);
+      toast(t('demoCreated'));
+    } else if (currentKind === 'instant') {
+      await adenaCall('CreateInstant', [code, combined, currentTheme, recipient, String(amount)], amount);
+      toast(t('instantCreated'));
+    } else {
+      const period = Number($('periodSelect').value);
+      const installments = Number($('installmentsInput').value);
+      const start = $('startInput').value ? zonedTimeToUnix($('startInput').value, $('startTimeInput').value, $('tzSelect').value) : 0;
+      const total = amount * installments;
+      await adenaCall('CreatePlan', [code, combined, currentTheme, recipient, String(amount), String(period), String(installments), String(start)], total);
+      toast(t('planCreatedOnChain'));
+    }
+
+    const url = location.origin + location.pathname + '?c=' + encodeURIComponent(code) + (lang === 'zh' ? '&lang=zh' : '');
+    showShareModal(url, demoMode);
+    await loadGifts();
+  } catch (e) {
+    toast(e.message || String(e));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = t('createBtn');
+  }
+}
+
+function showShareModal(url, isDemo) {
+  $('shareUrl').value = url;
+  const demo = !!isDemo;
+  $('shareWarn').classList.toggle('show', demo);
+  $('modalConnectBtn').style.display = demo ? '' : 'none';
+  if (demo) {
+    $('shareWarnText').textContent = location.protocol === 'file:' ? t('shareWarnFile') : t('shareWarnHttp');
+  }
+  $('shareModal').classList.add('show');
+}
+function hideShareModal() { $('shareModal').classList.remove('show'); }
+
+async function copyText(value) {
+  try { await navigator.clipboard.writeText(value); }
+  catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = value; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); ta.remove();
+  }
+}
+async function copyLink() {
+  await copyText($('shareUrl').value);
+  toast(t('linkCopied'));
+}
+
+function launchConfetti() {
+  const box = $('confetti');
+  if (!box) return;
+  box.innerHTML = '';
+  const colors = ['#ff6b6b','#ffb36b','#8b7cf6','#54c6a5','#ff8ab5','#ffd76b'];
+  for (let i = 0; i < 44; i++) {
+    const bit = document.createElement('i');
+    bit.style.left = (Math.random() * 100) + '%';
+    bit.style.background = colors[i % colors.length];
+    bit.style.animationDelay = (Math.random() * .7) + 's';
+    bit.style.animationDuration = (2.1 + Math.random() * 1.4) + 's';
+    box.appendChild(bit);
+  }
+  setTimeout(() => { box.innerHTML = ''; }, 4200);
+}
+
+function renderClaim(gift, celebrate) {
+  currentClaimGift = gift;
+  const panel = $('claimPanel');
+  panel.classList.remove('is-claimed');
+  $('claimEnvelope').classList.remove('opened');
+  if (!gift) {
+    $('claimGiftTitle').textContent = t('claimNotFound');
+    $('claimBtn').disabled = true;
+    return;
+  }
+  $('claimEmoji').innerHTML = GIFT_SVG;
+  const parts = gift.title.split('｜');
+  $('claimGiftTitle').textContent = displayTitle(gift);
+  $('claimMessage').textContent = displayMessage(gift);
+  $('claimAmount').textContent = fmt(gift.amount);
+  const status = $('claimStatus');
+  if (gift.canceled) { status.textContent = t('canceled'); status.className = 'status-pill warn'; }
+  else if (gift.kind === 'instant' && gift.claimed) { status.textContent = t('claimed'); status.className = 'status-pill warn'; }
+  else { status.textContent = gift.kind === 'plan' ? t('paid').replace('{paid}', gift.paid || 0).replace('{total}', gift.installments) : t('pending'); status.className = 'status-pill'; }
+  const next = gift.kind === 'plan' ? fmtDateTime(gift.nextDue) : t('oneTime');
+  $('claimMeta').textContent = themeName(gift.theme) + ' · ' + t('nextClaim') + ': ' + next + ' · ' + t('claimCode') + ': ' + gift.code;
+  const done = !!(gift.canceled || (gift.kind === 'instant' && gift.claimed));
+  $('claimBtn').disabled = done;
+  if (done) {
+    panel.classList.add('is-claimed');
+    $('claimEnvelope').classList.add('opened');
+    $('claimSuccess').querySelector('h3').textContent = gift.canceled ? t('canceled') : t('claimSuccessTitle');
+    $('claimSuccess').querySelector('p').textContent = gift.canceled ? t('fallbackMessage') : t('claimSuccessSub');
+    if (celebrate && !gift.canceled) launchConfetti();
+  }
+}
+
+async function loadClaim(celebrate) {
+  const code = new URLSearchParams(location.search).get('c');
+  if (!code || !/^[A-Za-z0-9_-]{6,64}$/.test(code)) return;
+  document.body.classList.add('claim-mode');
+  $('claimPanel').classList.add('show');
+  $('claimBtn').dataset.code = code;
+  claimOnChain = false;
+  try {
+    let gift = null;
+    try {
+      const raw = unwrap(await qeval(PKG + '.GetByCode("' + code + '")'));
+      gift = raw ? parseGift(raw) : null;
+      claimOnChain = !!gift;
+    } catch (e) {
+      if (!demoMode) throw e;
+    }
+    if (!gift && demoMode) gift = loadDemoGifts().find(g => g.code === code) || null;
+    renderClaim(gift, celebrate);
+  } catch (e) {
+    toast(e.message || String(e));
+  }
+}
+
+async function claimGift() {
+  const code = $('claimBtn').dataset.code;
+  if (!code) return;
+  $('claimBtn').disabled = true;
+  try {
+    if (claimOnChain && !walletAddress) {
+      toast(t('needConnectClaim'));
+      await connectWallet();
+      if (!walletAddress) { $('claimBtn').disabled = false; return; }
+    }
+    if (claimOnChain || !demoMode) {
+      await adenaCall('Claim', [code], 0);
+      toast(t('claimSuccess'));
+    } else {
+      const list = loadDemoGifts();
+      const gift = list.find(g => g.code === code);
+      if (!gift) throw new Error(t('giftMissing'));
+      if (gift.kind === 'instant') gift.claimed = true;
+      else gift.paid++;
+      saveDemoGifts(list);
+      toast(t('demoClaimed'));
+    }
+    await loadClaim(true);
+    await loadGifts();
+  } catch (e) {
+    toast(e.message || String(e));
+    $('claimBtn').disabled = false;
+  }
+}
+
+function renderGiftCards() {
+  const moreBtn = $('moreGiftsBtn');
+  if (!cachedGifts.length) {
+    $('giftGrid').innerHTML = '<div class="empty">' + escapeHtml(t('emptyGifts')) + '</div>';
+    if (moreBtn) moreBtn.style.display = 'none';
+    return;
+  }
+  const list = cachedGifts.slice().reverse();
+  const LIMIT = 4;
+  const visible = giftsExpanded ? list : list.slice(0, LIMIT);
+  $('giftGrid').innerHTML = visible.map(g => {
+    const info = themeInfo(g.theme);
+    const status = statusText(g);
+    const link = location.origin + location.pathname + '?c=' + encodeURIComponent(g.code) + (lang === 'zh' ? '&lang=zh' : '');
+    return '<div class="gift-card"><span class="status-pill' + (g.canceled || (g.kind === 'instant' && g.claimed) ? ' warn' : '') + '">' + status + '</span>' +
+      '<h4>' + escapeHtml(info.name) + ' ' + escapeHtml(displayTitle(g)) + '</h4>' +
+      '<div class="amt">' + fmt(g.amount) + '</div>' +
+      '<div class="meta">' + escapeHtml(info.name) + ' · ' + (g.kind === 'plan' ? periodText(g.period) : t('oneTimePeriod')) + '<br>' +
+      escapeHtml(g.kind === 'plan' ? t('nextClaim') + ': ' + fmtDateTime(g.nextDue) : t('oneTime')) + '<br>' +
+      t('claimCode') + ': ' + escapeHtml(g.code) + '</div>' +
+      '<div class="card-actions">' +
+      '<button class="mini-btn hot" data-open="' + escapeHtml(link) + '">' + t('openClaim') + '</button>' +
+      '<button class="mini-btn" data-copy-link="' + escapeHtml(link) + '">' + t('copyLink') + '</button>' +
+      (!g.canceled && g.sender === walletAddress && g.remaining > 0 ? '<button class="mini-btn" data-cancel="' + escapeHtml(g.id) + '">' + t('cancelRefund') + '</button>' : '') +
+      '</div></div>';
+  }).join('');
+
+  if (moreBtn) {
+    const hidden = Math.max(0, list.length - LIMIT);
+    moreBtn.style.display = (hidden > 0 || giftsExpanded) ? '' : 'none';
+    moreBtn.textContent = giftsExpanded ? t('showLess') : t('showMore').replace('{n}', hidden);
+  }
+
+  $('giftGrid').querySelectorAll('[data-open]').forEach(b => b.onclick = () => { location.href = b.dataset.open; });
+  $('giftGrid').querySelectorAll('[data-copy-link]').forEach(b => b.onclick = async () => {
+    await copyText(b.dataset.copyLink);
+    toast(t('linkCopied'));
+  });
+  $('giftGrid').querySelectorAll('[data-cancel]').forEach(b => b.onclick = async () => {
+    const id = b.dataset.cancel;
+    try {
+      if (demoMode) {
+        const list = loadDemoGifts();
+        const g = list.find(x => x.id === id);
+        if (g) { g.canceled = true; g.remaining = 0; }
+        saveDemoGifts(list);
+      } else {
+        await adenaCall('Cancel', [id], 0);
+      }
+      toast(t('refunded'));
+      await loadGifts();
+    } catch (e) { toast(e.message || String(e)); }
+  });
+}
+
+async function loadGifts() {
+  let gifts = [];
+  try {
+    const count = Number(unwrap(await qeval(PKG + '.Count()')));
+    for (let i = 0; i < count; i++) {
+      const id = unwrap(await qeval(PKG + '.IDAt(' + i + ')'));
+      if (!id) continue;
+      const raw = unwrap(await qeval(PKG + '.GetGift("' + id + '")'));
+      const g = parseGift(raw);
+      if (g) gifts.push(g);
+    }
+  } catch (e) {
+    if (!demoMode) {
+      $('giftGrid').innerHTML = '<div class="empty">' + escapeHtml(e.message || String(e)) + '</div>';
+      return;
+    }
+  }
+  if (demoMode) gifts = gifts.concat(loadDemoGifts());
+  cachedGifts = gifts.filter(g => !walletAddress || g.sender === walletAddress || g.recipient === walletAddress || demoMode);
+  renderGiftCards();
+}
+
+function saveCustomTheme() {
+  const d = CUSTOM_DEFAULTS;
+  const rawName = $('customName').value.trim(), rawAudience = $('customAudience').value.trim();
+  const name = rawName || (lang === 'zh' ? d.zh.name : d.en.name);
+  const audience = rawAudience || (lang === 'zh' ? d.zh.audience : d.en.audience);
+  const names = { en: THEMES.custom.i18n.en.name, zh: THEMES.custom.i18n.zh.name };
+  const audiences = { en: THEMES.custom.i18n.en.audience, zh: THEMES.custom.i18n.zh.audience };
+  // Each language keeps its own wording: Chinese text always lands in the Chinese slot.
+  if (hasCJK(name)) names.zh = name; else names.en = name;
+  if (hasCJK(audience)) audiences.zh = audience; else audiences.en = audience;
+  if (hasCJK(names.en)) names.en = d.en.name;
+  if (hasCJK(audiences.en)) audiences.en = d.en.audience;
+  if (!names.zh) names.zh = d.zh.name;
+  if (!audiences.zh) audiences.zh = d.zh.audience;
+  THEMES.custom.i18n = { en:{ name:names.en, audience:audiences.en }, zh:{ name:names.zh, audience:audiences.zh } };
+  THEMES.custom.emoji = $('customEmoji').value.trim() || '🎨';
+  THEMES.custom.a = $('customA').value;
+  THEMES.custom.b = $('customB').value;
+  localStorage.setItem(THEME_KEY, JSON.stringify({
+    names, audiences, emoji:THEMES.custom.emoji, a:THEMES.custom.a, b:THEMES.custom.b
+  }));
+  lastDefaults.customName = THEMES.custom.i18n[lang].name;
+  lastDefaults.customAudience = THEMES.custom.i18n[lang].audience;
+  currentTheme = 'custom';
+  renderThemes();
+  updatePreview();
+  const routed = (hasCJK(name) && lang === 'en') || (!hasCJK(name) && lang === 'zh');
+  toast(routed ? t('customSavedOther') : t('themeApplied'));
+}
+
+function resetCustomTheme() {
+  const d = CUSTOM_DEFAULTS;
+  localStorage.removeItem(THEME_KEY);
+  THEMES.custom.i18n = { en:{ name:d.en.name, audience:d.en.audience }, zh:{ name:d.zh.name, audience:d.zh.audience } };
+  THEMES.custom.emoji = '🎨';
+  THEMES.custom.a = '#8b7cf6';
+  THEMES.custom.b = '#ff9ec4';
+  $('customName').value = d[lang].name;
+  $('customAudience').value = d[lang].audience;
+  $('customEmoji').value = '🎨';
+  $('customA').value = '#8b7cf6';
+  $('customB').value = '#ff9ec4';
+  lastDefaults.customName = d[lang].name;
+  lastDefaults.customAudience = d[lang].audience;
+  currentTheme = 'custom';
+  renderThemes();
+  updatePreview();
+  toast(t('themeReset'));
+}
+
+function init() {
+  $('claimEmoji').innerHTML = GIFT_SVG;
+  if (new URLSearchParams(location.search).get('c')) document.body.classList.add('claim-mode');
+  const envStyle = localStorage.getItem('warmpocket_envelope_style') || 'classic';
+  if (['classic','neon','paper','luxury','petal','coin'].indexOf(envStyle) >= 0) document.body.classList.add('env-' + envStyle);
+  loadCustomTheme();
+  applyI18n();
+  syncHomeLinks();
+  syncDefaultTexts(true);
+  renderThemes();
+  updatePreview();
+  $('startInput').value = new Date(Date.now() + 86400000).toISOString().slice(0,10);
+
+  $('langSwitch').querySelectorAll('button').forEach(b => b.onclick = () => setLang(b.dataset.lang));
+  $('tabInstant').onclick = () => setKind('instant');
+  $('tabPlan').onclick = () => setKind('plan');
+  $('titleInput').oninput = updatePreview;
+  $('amountInput').oninput = updatePreview;
+  $('periodSelect').onchange = updatePreview;
+  initTimeZones();
+  updateStartPreview();
+  $('startInput').oninput = updateStartPreview;
+  $('startTimeInput').oninput = updateStartPreview;
+  $('tzSelect').onchange = updateStartPreview;  $('genCodeBtn').onclick = () => { $('codeInput').value = randomCode(); };
+  $('createBtn').onclick = createGift;
+  $('copyBtn').onclick = copyLink;
+  $('closeShareBtn').onclick = hideShareModal;
+  $('modalConnectBtn').onclick = async () => {
+    hideShareModal();
+    await connectWallet();
+    if (walletAddress) toast(t('createAgain'));
+  };
+  $('openShareBtn').onclick = () => { if ($('shareUrl').value) window.open($('shareUrl').value, '_blank'); };
+  $('shareModal').onclick = (e) => { if (e.target === $('shareModal')) hideShareModal(); };
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideShareModal(); });
+  const env = $('claimEnvelope');
+  const flipEnvelope = () => env.classList.toggle('opened');
+  env.onclick = flipEnvelope;
+  env.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipEnvelope(); } };
+  $('walletBtn').onclick = connectWallet;
+  $('retryConnectBtn').onclick = connectWallet;
+  $('claimBtn').onclick = claimGift;
+  $('refreshBtn').onclick = loadGifts;
+  $('moreGiftsBtn').onclick = () => { giftsExpanded = !giftsExpanded; renderGiftCards(); };
+  $('saveThemeBtn').onclick = saveCustomTheme;
+  $('resetThemeBtn').onclick = resetCustomTheme;
+  $('refreshStatusBtn').onclick = updateWalletStatus;
+  $('copyUrlBtn').onclick = async () => {
+    try { await navigator.clipboard.writeText(location.href); }
+    catch (e) { const ta = document.createElement('textarea'); ta.value = location.href; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+    toast(t('pageUrlCopied'));
+  };
+  updateWalletStatus();
+
+  loadClaim();
+  loadGifts();
+}
+
+init();
+</script>
+</body>
+</html>
