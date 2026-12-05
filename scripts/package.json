@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "@gnolang/gno-js-client": "^4.0.0",
+    "@gnolang/tm2-js-client": "^4.0.0"
+  }
+}
