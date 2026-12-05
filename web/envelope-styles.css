@@ -1,0 +1,96 @@
+/* WarmPocket envelope animation styles — shared by index.html and envelope-styles.html */
+
+.claim-stage{position:relative;height:262px;display:grid;place-items:center;margin-bottom:12px;overflow:hidden}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:6}
+.confetti i{position:absolute;top:-24px;width:8px;height:13px;border-radius:2px;opacity:0;animation:confettiFall 2.7s linear forwards}
+@keyframes confettiFall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(300px) rotate(720deg)}}
+
+.claim-envelope{
+  position:relative;width:236px;height:152px;border-radius:20px;cursor:pointer;
+  background:linear-gradient(135deg,#ff7a59,#ffb36b);box-shadow:0 28px 52px rgba(88,54,74,.24);
+  animation:envFloat 3.4s ease-in-out infinite;transition:transform .45s
+}
+.claim-envelope:before{
+  content:"";position:absolute;left:0;right:0;top:0;height:86px;z-index:3;
+  background:linear-gradient(180deg,#ffa07c,#ff8962);clip-path:polygon(0 0,100% 0,50% 100%);
+  transform-origin:top center;transition:transform .6s ease
+}
+.claim-envelope:after{content:"";position:absolute;inset:0;border-radius:20px;background:linear-gradient(120deg,rgba(255,255,255,.38),transparent 48%);pointer-events:none}
+.claim-envelope.opened{animation:none;transform:translateY(-10px) scale(1.04)}
+.claim-envelope.opened:before{transform:rotateX(158deg)}
+.env-emoji{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:40px;z-index:2;transition:transform .5s ease}
+.env-emoji svg{width:58px;height:58px;display:block;margin:0 auto;filter:drop-shadow(0 5px 9px rgba(0,0,0,.2))}
+.claim-envelope.opened .env-emoji{transform:translateY(-44px) scale(1.22)}
+.env-seal{position:absolute;top:34px;left:50%;transform:translateX(-50%);z-index:4;width:32px;height:32px;border-radius:50%;background:#fff1d6;color:#df6a45;display:grid;place-items:center;font-size:16px;box-shadow:0 6px 14px rgba(0,0,0,.12)}
+@keyframes envFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}
+
+/* 1 — Classic Glow: warm gradient, gentle float, flap lift */
+.env-classic .claim-envelope{background:linear-gradient(135deg,#ff7a59,#ffb36b);box-shadow:0 28px 52px rgba(88,54,74,.24)}
+
+/* 2 — Neon Spark: dark violet, glowing pulse, cyber seal */
+.env-neon .claim-envelope{
+  background:linear-gradient(135deg,#1b1740,#2c1d5e);
+  box-shadow:0 0 0 1px #6f5cff,0 0 26px rgba(111,92,255,.55),0 24px 50px rgba(20,10,60,.4);
+  animation:neonPulse 2.6s ease-in-out infinite
+}
+.env-neon .claim-envelope:before{background:linear-gradient(180deg,#3a2a7a,#241a55)}
+.env-neon .claim-envelope:after{background:linear-gradient(120deg,rgba(255,255,255,.12),transparent 50%)}
+.env-neon .env-seal{background:#0e0b2b;color:#7cf9ff;box-shadow:0 0 16px rgba(77,227,255,.85)}
+.env-neon .env-emoji{filter:drop-shadow(0 0 10px rgba(255,94,196,.9))}
+@keyframes neonPulse{
+  0%,100%{transform:translateY(0);box-shadow:0 0 0 1px #6f5cff,0 0 24px rgba(111,92,255,.5),0 24px 50px rgba(20,10,60,.4)}
+  50%{transform:translateY(-9px);box-shadow:0 0 0 1px #7cf9ff,0 0 42px rgba(124,249,255,.8),0 24px 50px rgba(20,10,60,.4)}
+}
+
+/* 3 — Paper Craft: kraft texture, swaying, wax seal */
+.env-paper .claim-envelope{
+  background:repeating-linear-gradient(135deg,#f3dfb9,#f3dfb9 6px,#eed7ab 6px,#eed7ab 12px);
+  box-shadow:0 22px 44px rgba(90,60,30,.22);animation:envSway 4s ease-in-out infinite
+}
+.env-paper .claim-envelope:before{background:linear-gradient(180deg,#f7e7c6,#e9cfa0)}
+.env-paper .claim-envelope:after{background:linear-gradient(120deg,rgba(255,255,255,.16),transparent 48%)}
+.env-paper .env-seal{background:#c94f4f;color:#fff2d6;box-shadow:0 6px 14px rgba(150,40,40,.35)}
+.env-paper .env-emoji{filter:saturate(.85)}
+@keyframes envSway{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(3deg) translateY(-7deg)}}
+
+/* 4 — Luxury Gold: crimson, gold trim, shimmer sweep */
+.env-luxury .claim-envelope{
+  background:linear-gradient(135deg,#7d1226,#c1273f 55%,#8e1730);
+  box-shadow:0 0 0 2px rgba(240,197,111,.9),0 28px 60px rgba(90,10,25,.45);
+  animation:luxFloat 3.2s ease-in-out infinite
+}
+.env-luxury .claim-envelope:before{background:linear-gradient(180deg,#a51d39,#7d1226)}
+.env-luxury .claim-envelope:after{
+  background:linear-gradient(110deg,transparent 25%,rgba(255,226,160,.55) 45%,transparent 65%);
+  background-size:220% 100%;animation:shimmerSweep 2.8s linear infinite
+}
+.env-luxury .env-seal{background:linear-gradient(135deg,#ffe6a8,#d8a94f);color:#7d1226;font-size:20px}
+.env-luxury .env-emoji{filter:drop-shadow(0 3px 8px rgba(60,0,10,.35))}
+@keyframes luxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes shimmerSweep{0%{background-position:180% 0}100%{background-position:-80% 0}}
+
+/* 5 — Petal Dream: pastel, heartbeat pulse, drifting flowers */
+.env-petal .claim-envelope{
+  background:linear-gradient(135deg,#ffc0d9,#d9c8ff);box-shadow:0 24px 50px rgba(150,90,160,.3);
+  animation:envHeart 2.6s ease-in-out infinite
+}
+.env-petal .claim-envelope:before{background:linear-gradient(180deg,#ffd6e7,#e5d2ff)}
+.env-petal .env-seal{background:#fff;color:#e26fa8}
+.env-petal .env-emoji{filter:drop-shadow(0 4px 8px rgba(180,80,140,.3))}
+.env-petal .claim-stage:after{
+  content:"🌸 ✿ 🌷";position:absolute;top:6px;left:0;right:0;text-align:center;font-size:16px;
+  letter-spacing:18px;color:#e887b4;animation:petalDrift 4s ease-in-out infinite;pointer-events:none
+}
+@keyframes envHeart{0%,100%{transform:scale(1)}30%{transform:scale(1.04)}60%{transform:scale(.99)}}
+@keyframes petalDrift{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(12px);opacity:.95}}
+
+/* 6 — Coin Pop: 3D tilt, playful blue-green, spinning gift */
+.env-coin .claim-stage{perspective:800px}
+.env-coin .claim-envelope{
+  background:linear-gradient(135deg,#4aa3ff,#7ee0c8);box-shadow:0 26px 50px rgba(30,110,150,.32);
+  animation:coinTilt 4s ease-in-out infinite;transform-style:preserve-3d
+}
+.env-coin .claim-envelope:before{background:linear-gradient(180deg,#6fb6ff,#4aa3ff)}
+.env-coin .env-seal{background:#fff;color:#2b8fd6;font-weight:900}
+.env-coin .claim-envelope.opened .env-emoji{transform:translateY(-52px) scale(1.4) rotate(360deg)}
+@keyframes coinTilt{0%,100%{transform:rotateY(-12deg) translateY(0)}50%{transform:rotateY(12deg) translateY(-9px)}}
