@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WarmPocket · 红包动画风格展示</title>
+<link rel="stylesheet" href="envelope-styles.css" />
+<style>
+  :root{--ink:#2d2438;--muted:#85798f;--line:rgba(84,60,90,.10)}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:ui-sans-serif,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#fff8f3}
+  .orb{position:fixed;border-radius:50%;filter:blur(3px);opacity:.5;pointer-events:none;z-index:0}
+  .orb.a{width:480px;height:480px;left:-160px;top:-150px;background:radial-gradient(circle at 35% 35%,#ffd9c7,#ffb4a2 45%,transparent 72%)}
+  .orb.b{width:440px;height:440px;right:-140px;top:180px;background:radial-gradient(circle at 40% 40%,#e8dcff,#c9b6ff 48%,transparent 72%)}
+  .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:30px 24px 70px}
+  header h1{font-size:30px;margin:6px 0;letter-spacing:-.8px}
+  header p{margin:0;color:var(--muted);font-size:14px;line-height:1.8}
+  .toolbar{display:flex;gap:10px;align-items:center;margin:18px 0 26px;flex-wrap:wrap}
+  .toolbar button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 15px;font-size:12px;font-weight:800;cursor:pointer;color:#6d6178}
+  .toolbar .current{font-size:12px;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .style-card{background:rgba(255,255,255,.86);border:1px solid rgba(255,255,255,.9);border-radius:26px;padding:18px;box-shadow:0 22px 60px rgba(88,54,74,.10)}
+  .style-card .card-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:2px}
+  .style-card h2{font-size:16px;margin:0}
+  .style-card .tag{font-size:10px;font-weight:800;color:#c2684a;letter-spacing:1px}
+  .style-card p{margin:5px 0 0;font-size:12px;color:var(--muted);line-height:1.6;min-height:38px}
+  .style-card .claim-stage{height:210px;margin:6px 0 12px}
+  .style-card .claim-envelope{width:200px;height:132px}
+  .style-card .claim-envelope:before{height:74px}
+  .style-card .env-emoji{font-size:34px;bottom:12px}
+  .style-card .env-emoji svg{width:48px;height:48px}
+  .style-card .env-seal{top:30px;width:30px;height:30px;font-size:15px}
+  .actions{display:flex;gap:8px}
+  .actions button{flex:1;border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 6px;font-size:12px;font-weight:800;cursor:pointer;color:#6d6178}
+  .actions button.primary{border:0;background:linear-gradient(120deg,#ff6b6b,#ff9f68);color:#fff}
+  @media(max-width:960px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="orb a"></div><div class="orb b"></div>
+<div class="wrap">
+  <header>
+    <h1>红包动画 · 6 种风格</h1>
+    <p>每种风格都在实时播放。点击红包可手动开盖；「重播领取」会演示领取成功时的彩纸屑动画；「应用到领取页」会把选中的风格写入浏览器并打开真实领取页。</p>
+  </header>
+  <div class="toolbar">
+    <button id="resetBtn">恢复默认风格</button>
+    <span class="current" id="currentLabel"></span>
+  </div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<script>
+const GIFT_SVG = `<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="19" width="32" height="21" rx="5" fill="#ffffff"/><rect x="6" y="14" width="36" height="9" rx="4" fill="#ffffff" opacity=".94"/><path d="M24 14v26" stroke="#ff7a59" stroke-width="3.4" stroke-linecap="round"/><path d="M24 14c-6.8 0-10.2-2.2-10.2-5.4 0-3.1 4.4-4.4 6.7-1.4 1.2 1.5 3.5 4.5 3.5 6.8Z" fill="#ffffff"/><path d="M24 14c6.8 0 10.2-2.2 10.2-5.4 0-3.1-4.4-4.4-6.7-1.4-1.2 1.5-3.5 4.5-3.5 6.8Z" fill="#ffffff"/><circle cx="24" cy="14" r="2.4" fill="#ff7a59"/></svg>`;
+const STYLES = [
+  { key:'classic', name:'Classic Glow · 经典暖光', tag:'CURRENT', desc:'橙粉渐变，轻柔上下浮动，开盖时红包浮起。', seal:'✦', colors:['#ff6b6b','#ffb36b','#ffd76b'] },
+  { key:'neon', name:'Neon Spark · 霓虹电光', tag:'COOL', desc:'深紫底色配青粉霓虹脉冲，适合年轻、潮流人群。', seal:'✦', colors:['#7cf9ff','#ff5ec4','#6f5cff'] },
+  { key:'paper', name:'Paper Craft · 手工纸感', tag:'COZY', desc:'牛皮纸纹理、轻微摇摆与红色蜡封，温暖质朴。', seal:'✦', colors:['#e9cfa0','#c94f4f','#f3dfb9'] },
+  { key:'luxury', name:'Luxury Gold · 鎏金质感', tag:'PREMIUM', desc:'深红金边、流光扫过，适合奖金与正式赠礼。', seal:'✦', colors:['#ffe6a8','#d8a94f','#c1273f'] },
+  { key:'petal', name:'Petal Dream · 花瓣梦境', tag:'SWEET', desc:'粉紫柔和心跳缩放，花瓣飘落，适合恋人与孩子。', emoji:'🌸', seal:'✿', colors:['#ffc0d9','#d9c8ff','#e887b4'] },
+  { key:'coin', name:'Coin Pop · 弹跳金币', tag:'PLAYFUL', desc:'3D 倾斜摆动，开盖后礼物旋转弹出，适合社群奖励。', emoji:'🎁', seal:'¥', colors:['#4aa3ff','#7ee0c8','#ffd76b'] }
+];
+
+const grid = $('grid');
+grid.innerHTML = STYLES.map(s => `
+  <div class="style-card env-${s.key}" data-style="${s.key}">
+    <div class="card-head"><h2>${s.name}</h2><span class="tag">${s.tag}</span></div>
+    <p>${s.desc}</p>
+    <div class="claim-stage">
+      <div class="confetti"></div>
+      <div class="claim-envelope" role="button" tabindex="0"><div class="env-emoji">${GIFT_SVG}</div><div class="env-seal">${s.seal}</div></div>
+    </div>
+    <div class="actions">
+      <button class="replay">重播领取</button>
+      <button class="primary apply">应用到领取页</button>
+    </div>
+  </div>`).join('');
+
+function $(id){ return document.getElementById(id); }
+
+function burst(card, colors) {
+  const box = card.querySelector('.confetti');
+  box.innerHTML = '';
+  for (let i = 0; i < 40; i++) {
+    const bit = document.createElement('i');
+    bit.style.left = (Math.random() * 100) + '%';
+    bit.style.background = colors[i % colors.length];
+    bit.style.animationDelay = (Math.random() * .6) + 's';
+    bit.style.animationDuration = (2 + Math.random() * 1.2) + 's';
+    box.appendChild(bit);
+  }
+  setTimeout(() => { box.innerHTML = ''; }, 4000);
+}
+
+grid.querySelectorAll('.style-card').forEach(card => {
+  const style = STYLES.find(s => s.key === card.dataset.style);
+  const env = card.querySelector('.claim-envelope');
+  const toggle = () => env.classList.toggle('opened');
+  env.onclick = toggle;
+  env.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
+  card.querySelector('.replay').onclick = () => {
+    env.classList.remove('opened');
+    void env.offsetWidth;
+    env.classList.add('opened');
+    burst(card, style.colors);
+    setTimeout(() => env.classList.remove('opened'), 3200);
+  };
+  card.querySelector('.apply').onclick = () => {
+    localStorage.setItem('warmpocket_envelope_style', style.key);
+    window.open('index.html?c=grow2026plan', '_blank');
+  };
+});
+
+function refreshLabel() {
+  const key = localStorage.getItem('warmpocket_envelope_style') || 'classic';
+  const s = STYLES.find(x => x.key === key);
+  $('currentLabel').textContent = '当前应用：' + (s ? s.name : 'Classic Glow · 经典暖光');
+}
+$('resetBtn').onclick = () => { localStorage.removeItem('warmpocket_envelope_style'); refreshLabel(); };
+refreshLabel();
+</script>
+</body>
+</html>
