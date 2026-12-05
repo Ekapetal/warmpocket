@@ -64,6 +64,8 @@ warmpocket/
     ├── send-test.mjs         # 向指定地址发送红包（用于领取测试）
     ├── make-plan.mjs         # 按指定计划创建周期任务
     ├── refresh-demo.mjs      # 刷新链上演示记录
+    ├── publish-github.mjs     # 通过 GitHub Contents API 发布仓库
+    ├── push-github.sh         # 本地终端用的 git push 辅助脚本
     └── node_modules/         # 本地依赖，勿提交
 ```
 
@@ -149,7 +151,7 @@ gno test ./...
 - [x] 真实 Gno 组件：`warmpocket` realm，可调用且在链上真实托管资金
 - [x] 说明项目做什么、如何使用的 README（本文件 + 英文版）
 - [x] 简短项目描述（见下文）
-- [ ] 公开代码仓库 —— 创建公开 GitHub 仓库并推送本目录（不含 `node_modules` 与任何钱包文件）
+- [x] 公开代码仓库 —— <https://github.com/Ekapetal/warmpocket>（本目录，不含 `node_modules` 与任何钱包文件）
 - [ ] 演示视频 —— 按上面的脚本录制并上传
 - [ ] 在 **12 月 18 日 01:00 UTC** 前于 DoraHacks 提交
 
@@ -164,7 +166,7 @@ gno test ./...
 - Gno realm 无法原地升级（重复部署会返回 `PkgExistError`）。已部署快照的 Render 标题仍为“暖袋 WarmPocket”，仓库源码已改为英文版；网页界面不受影响，始终支持双语切换。
 - 网页依赖 Adena 浏览器扩展；无钱包时提供演示模式，但演示模式不产生链上交易。
 - 测试网 gas 成本不可忽略：单次领取约消耗 0.25 GNOT，录制演示建议使用较大金额（如 5 GNOT 以上），否则净额接近 0 容易被误解。
-- 公开代码仓库需由参赛者自行创建并上传本目录；钱包说明文件必须排除在仓库之外。
+- 公开代码仓库已就绪：<https://github.com/Ekapetal/warmpocket>。钱包说明文件必须排除在仓库之外。
 
 ## 隐私与安全
 
