@@ -1,0 +1,7 @@
+node_modules/
+*.log
+.env
+*Adena wallet*
+*Github API*
+**/*private*key*
+.DS_Store
