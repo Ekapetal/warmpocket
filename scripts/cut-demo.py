@@ -50,7 +50,13 @@ DEMO = r"F:\dorahacks\3.Gnome Tavern(4585907)\warmpocket\demo"
 SRC = os.path.join(DEMO, "warmpocket-demo-raw.webm")
 # The on-chain page is its own take because gnoweb renders slowly.
 CHAIN_SRC = os.path.join(DEMO, "chain", "chain.webm")
-OUT = os.path.join(DEMO, "warmpocket-demo.mp4")
+# Keep the original release untouched; new renders go to a separate file.
+OUT_NAME = os.environ.get("DEMO_OUT", "warmpocket-demo-gray-shadow.mp4")
+OUT = os.path.join(DEMO, OUT_NAME)
+
+# Caption style: "plate" (dark background + gray shadow) or "metallic"
+# (no background, light silver text with a dark bevel). Set CAPTION_STYLE=metallic.
+CAPTION_STYLE = os.environ.get("CAPTION_STYLE", "plate")
 
 # (start, end, title card shown at the bottom-left of the segment)
 SEGMENTS = [
@@ -91,6 +97,21 @@ def esc(text):
                 .replace("'", r"\'").replace("[", r"\[").replace("]", r"\]"))
 
 
+def metallic_caption(main_t, sub_t, title_y, sub_y, x=64):
+    """No plate, no drop shadow: silver glyphs with a thin dark edge."""
+    def txt(font, text, color, size, px, py):
+        return (f"drawtext=fontfile='{font}':text='{esc(text)}':"
+                f"fontcolor={color}:fontsize={size}:borderw=2:bordercolor=0x3A3A3A@0.95:"
+                f"x={px}:y={py}")
+
+    filters = [
+        txt(FONT_BOLD, main_t, "0xF4F4F4", 34, x, title_y),
+    ]
+    if sub_t:
+        filters.append(txt(FONT, sub_t, "0xDEDEDE", 22, x, sub_y))
+    return ",".join(filters)
+
+
 def main():
     work = os.path.join(DEMO, "cut")
     shutil.rmtree(work, ignore_errors=True)
@@ -102,14 +123,20 @@ def main():
     chain_out = os.path.join(work, "chain.mp4")
     chain_box = 118
     chain_plate_y = FRAME_H - chain_box - 34
-    chain_draw = (
-        f"drawbox=x=40:y={chain_plate_y}:w=780:h={chain_box}:color=black@0.86:t=fill"
-        f",drawbox=x=40:y={chain_plate_y}:w=780:h=3:color=white@0.55:t=fill"
-        f",drawtext=fontfile='{FONT_BOLD}':text='{esc('Every WarmPocket lives on chain')}':"
-        f"fontcolor=white:fontsize=34:shadowcolor=black@0.85:shadowx=0:shadowy=3:x=64:y={chain_plate_y + 26}"
-        f",drawtext=fontfile='{FONT}':text='{esc('Gno.land testnet - every gift is verifiable')}':"
-        f"fontcolor=white@0.88:fontsize=22:shadowcolor=black@0.85:shadowx=0:shadowy=2:x=64:y={FRAME_H - 58}"
-    )
+    if CAPTION_STYLE == "metallic":
+        chain_draw = metallic_caption(
+            "Every WarmPocket lives on chain",
+            "Gno.land testnet - every gift is verifiable",
+            chain_plate_y + 26, FRAME_H - 58)
+    else:
+        chain_draw = (
+            f"drawbox=x=40:y={chain_plate_y}:w=780:h={chain_box}:color=black@0.86:t=fill"
+            f",drawbox=x=40:y={chain_plate_y}:w=780:h=3:color=white@0.55:t=fill"
+            f",drawtext=fontfile='{FONT_BOLD}':text='{esc('Every WarmPocket lives on chain')}':"
+            f"fontcolor=white:fontsize=34:shadowcolor=gray@0.85:shadowx=0:shadowy=3:x=64:y={chain_plate_y + 26}"
+            f",drawtext=fontfile='{FONT}':text='{esc('Gno.land testnet - every gift is verifiable')}':"
+            f"fontcolor=white@0.88:fontsize=22:shadowcolor=gray@0.85:shadowx=0:shadowy=2:x=64:y={FRAME_H - 58}"
+        )
     run([FF, "-y", "-ss", "6", "-t", "7", "-i", CHAIN_SRC,
          "-vf", "scale=1440:900:force_original_aspect_ratio=decrease,"
                 f"pad=1440:900:(ow-iw)/2:(oh-ih)/2,{chain_draw}",
@@ -121,32 +148,32 @@ def main():
     for i, (start, end, main_t, sub_t) in enumerate(SEGMENTS):
         out = os.path.join(work, f"s{i:02d}.mp4")
 
-        # Caption styling:
-        #   - a rounded dark plate behind the text, so white type stays
-        #     readable over both the light hero and the dark chain page
-        #   - generous line spacing between the title and the sub-line
-        #   - a strong drop shadow on the glyphs themselves
+        # Caption styling: the default keeps the dark plate for contrast;
+        # CAPTION_STYLE=metallic removes it and uses beveled silver glyphs.
         box_h = 118
         plate_y = FRAME_H - box_h - 34
         title_y = plate_y + 26
         sub_y = FRAME_H - 58
-        draw = (
-            f"drawbox=x=40:y={plate_y}:w=760:h={box_h}:color=black@0.86:t=fill"
-            f",drawbox=x=40:y={plate_y}:w=760:h=3:color=white@0.55:t=fill"
-        )
-        draw += (
-            f",drawtext=fontfile='{FONT_BOLD}':text='{esc(main_t)}':"
-            f"fontcolor=white:fontsize=34:box=0:"
-            f"shadowcolor=black@0.85:shadowx=0:shadowy=3:"
-            f"x=64:y={title_y}"
-        )
-        if sub_t:
-            draw += (
-                f",drawtext=fontfile='{FONT}':text='{esc(sub_t)}':"
-                f"fontcolor=white@0.88:fontsize=22:box=0:"
-                f"shadowcolor=black@0.85:shadowx=0:shadowy=2:"
-                f"x=64:y={sub_y}"
+        if CAPTION_STYLE == "metallic":
+            draw = metallic_caption(main_t, sub_t, title_y, sub_y)
+        else:
+            draw = (
+                f"drawbox=x=40:y={plate_y}:w=760:h={box_h}:color=black@0.86:t=fill"
+                f",drawbox=x=40:y={plate_y}:w=760:h=3:color=white@0.55:t=fill"
             )
+            draw += (
+                f",drawtext=fontfile='{FONT_BOLD}':text='{esc(main_t)}':"
+                f"fontcolor=white:fontsize=34:box=0:"
+                f"shadowcolor=gray@0.85:shadowx=0:shadowy=3:"
+                f"x=64:y={title_y}"
+            )
+            if sub_t:
+                draw += (
+                    f",drawtext=fontfile='{FONT}':text='{esc(sub_t)}':"
+                    f"fontcolor=white@0.88:fontsize=22:box=0:"
+                    f"shadowcolor=gray@0.85:shadowx=0:shadowy=2:"
+                    f"x=64:y={sub_y}"
+                )
         run([FF, "-y", "-ss", str(start), "-t", str(end - start), "-i", SRC,
              "-vf", f"scale=1440:900:force_original_aspect_ratio=decrease,"
                     f"pad=1440:900:(ow-iw)/2:(oh-ih)/2,{draw}",
