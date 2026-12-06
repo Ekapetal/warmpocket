@@ -29,6 +29,9 @@ The web app is English-first with a one-click Chinese switch (`EN / 中文`). Th
 
 ## Deployed address
 
+- Main site / homepage: <https://nomadlab.site>
+- Web app (subpage): <https://warmpocket.nomadlab.site>
+- Animation gallery: <https://warmpocket.nomadlab.site/envelope-styles>
 - Network: Onyx / Test17 (`onyx-1`)
 - RPC: `https://rpc.onyx.testnets.gno.land:443`
 - Realm path: `gno.land/r/g1l4ummjltcfraqysyklw3vchf2vwl85fqnssupe/warmpocketen`
@@ -145,8 +148,9 @@ gno test ./...
 - [x] README explaining what the project does and how to use it (this file + Chinese version)
 - [x] Short project description (below)
 - [x] Public code repository — <https://github.com/Ekapetal/warmpocket> (this folder, without `node_modules` and without any wallet file)
-- [ ] Demo video — record the 90-second script below and upload it
-- [ ] Submit on DoraHacks before **December 18, 01:00 UTC**
+- [x] Demo video — `demo/warmpocket-demo-metallic.mp4` (93 seconds, real testnet transactions), ready to upload
+- [x] Main site / homepage — <https://nomadlab.site>
+- [ ] Submit on DoraHacks before **December 18, 01:00 UTC** — upload the metallic video as the Demo Video
 
 **Short description**
 
@@ -154,7 +158,7 @@ gno test ./...
 
 ## Demo video
 
-**Watch it:** [`demo/warmpocket-demo.mp4`](demo/warmpocket-demo.mp4) (97 seconds, H.264, burned-in captions)
+**Submission video:** [`demo/warmpocket-demo-metallic.mp4`](demo/warmpocket-demo-metallic.mp4) (93 seconds, H.264, no-background metallic captions). Earlier cuts `warmpocket-demo.mp4` and `warmpocket-demo-gray-shadow.mp4` are kept for comparison.
 
 The recorded demo walks through the whole flow on the **Gno.land testnet**,
 with **real transactions** in every step (each one has a verifiable tx hash):
