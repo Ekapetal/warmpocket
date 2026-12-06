@@ -94,3 +94,17 @@
 .env-coin .env-seal{background:#fff;color:#2b8fd6;font-weight:900}
 .env-coin .claim-envelope.opened .env-emoji{transform:translateY(-52px) scale(1.4) rotate(360deg)}
 @keyframes coinTilt{0%,100%{transform:rotateY(-12deg) translateY(0)}50%{transform:rotateY(12deg) translateY(-9px)}}
+
+/* Homepage live preview follows the same envelope style */
+.envelope{animation:envFloat 3.4s ease-in-out infinite}
+.env-neon .envelope{background:linear-gradient(135deg,#1b1740,#2c1d5e);box-shadow:0 0 0 1px #6f5cff,0 0 26px rgba(111,92,255,.55),0 22px 44px rgba(20,10,60,.4);animation:neonPulse 2.6s ease-in-out infinite}
+.env-neon .envelope:before{background:linear-gradient(160deg,rgba(124,249,255,.18),transparent 55%)}
+.env-neon .envelope:after{background:linear-gradient(180deg,#3a2a7a,#241a55)}
+.env-paper .envelope{background:repeating-linear-gradient(135deg,#f3dfb9,#f3dfb9 6px,#eed7ab 6px,#eed7ab 12px);box-shadow:0 22px 44px rgba(90,60,30,.22);animation:envSway 4s ease-in-out infinite}
+.env-paper .envelope:after{background:linear-gradient(180deg,#f7e7c6,#e9cfa0)}
+.env-luxury .envelope{background:linear-gradient(135deg,#7d1226,#c1273f 55%,#8e1730);box-shadow:0 0 0 2px rgba(240,197,111,.9),0 28px 60px rgba(90,10,25,.45);animation:luxFloat 3.2s ease-in-out infinite}
+.env-luxury .envelope:after{background:linear-gradient(110deg,transparent 25%,rgba(255,226,160,.55) 45%,transparent 65%);background-size:220% 100%;animation:shimmerSweep 2.8s linear infinite}
+.env-petal .envelope{background:linear-gradient(135deg,#ffc0d9,#d9c8ff);box-shadow:0 24px 50px rgba(150,90,160,.3);animation:envHeart 2.6s ease-in-out infinite}
+.env-petal .envelope:after{background:linear-gradient(180deg,#ffd6e7,#e5d2ff)}
+.env-coin .envelope{background:linear-gradient(135deg,#4aa3ff,#7ee0c8);box-shadow:0 26px 50px rgba(30,110,150,.32);animation:coinTilt 4s ease-in-out infinite;transform-style:preserve-3d}
+.env-coin .envelope:after{background:linear-gradient(180deg,#6fb6ff,#4aa3ff)}
