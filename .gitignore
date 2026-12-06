@@ -5,3 +5,13 @@ node_modules/
 *Github API*
 **/*private*key*
 .DS_Store
+
+# Demo recording artefacts (large binaries)
+demo/
+
+# The deployment package's site files are copies of web/; only the guides
+# and host configs are tracked. Run scripts/build-deploy-package.mjs to
+# regenerate the folder.
+deploy-package/index.html
+deploy-package/envelope-styles.css
+deploy-package/envelope-styles.html
