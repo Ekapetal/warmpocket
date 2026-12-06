@@ -16,7 +16,7 @@ const RECIPIENT = process.argv[3] || 'g1mm2hly28c4hej6trj9xcum2jqju8hgw5as5p7e';
 const AMOUNT = 500000;      // 0.5 GNOT per installment
 const INSTALLMENTS = 6;
 
-const PKG_PATH = 'gno.land/r/g1l4ummjltcfraqysyklw3vchf2vwl85fqnssupe/warmpocket';
+const PKG_PATH = 'gno.land/r/g1l4ummjltcfraqysyklw3vchf2vwl85fqnssupe/warmpocketen';
 const RPC = 'https://rpc.onyx.testnets.gno.land:443';
 const provider = await GnoJSONRPCProvider.create(RPC);
 const wallet = await GnoWallet.fromPrivateKey(new Uint8Array(Buffer.from(match[1], 'hex')));
