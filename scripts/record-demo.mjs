@@ -13,7 +13,6 @@ import { chromium } from 'playwright-core';
 import { mkdir, rm, readdir, rename } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CAPTION_SHIM } from './caption-shim.mjs';
 
 const HERE = resolve(fileURLToPath(new URL('.', import.meta.url)));
 const ROOT = resolve(HERE, '..');
@@ -28,7 +27,7 @@ const HEADED = args.includes('--headed');
 const BRIDGE = 'http://127.0.0.1:8788';
 const APP = 'http://127.0.0.1:8777/index.html';
 const STYLES = 'http://127.0.0.1:8777/envelope-styles.html';
-const CHAIN = 'https://latest.testnets.gno.land/r/g1l4ummjltcfraqysyklw3vchf2vwl85fqnssupe/warmpocket';
+const CHAIN = 'https://latest.testnets.gno.land/r/g1l4ummjltcfraqysyklw3vchf2vwl85fqnssupe/warmpocketen';
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 // The share dialog prints the current origin. In the recording we show the
 // public site instead of the local dev server, so the video reads like the
@@ -58,13 +57,13 @@ const ADENA_SHIM = `
 
 const state = { errors: [], claimUrl: null, planClaimUrl: null, created: false, claimed: false, planStatus: '' };
 
-/** Show an on-screen caption for the current scene. */
-async function caption(page, title, sub = '') {
-  await page.evaluate(
-    ([t, s]) => { if (window.__wpCaption) window.__wpCaption(t, s); },
-    [title, sub]
-  ).catch(() => {});
-}
+/**
+ * Scene markers for the editor.
+ *
+ * The visible captions are burned in later by scripts/cut-demo.py; this only
+ * records what each scene is, so the cut list stays in sync with the video.
+ */
+const SCENES = [];
 
 async function main() {
   await rm(OUT, { recursive: true, force: true });
@@ -81,7 +80,6 @@ async function main() {
     recordVideo: { dir: OUT, size: { width: 1440, height: 900 } },
   });
   await context.addInitScript(ADENA_SHIM);
-  await context.addInitScript(CAPTION_SHIM);
 
   const page = await context.newPage();
   const video = page.video();
@@ -94,14 +92,14 @@ async function main() {
 
   // ---------- 1. on-chain render page ----------
   log('act 1 · on-chain render page');
-  await caption(page, 'Every WarmPocket lives on chain', 'Gno.land testnet · onyx-1');
+  SCENES.push({ title: 'Every WarmPocket lives on chain', sub: 'Gno.land testnet · onyx-1' });
   await page.goto(CHAIN, { waitUntil: 'domcontentloaded', timeout: 40000 })
     .catch(() => log('  (unreachable from sandbox, skipped)'));
   await sleep(3000);
 
   // ---------- 2. web app home ----------
   log('act 2 · web app home');
-  await caption(page, 'WarmPocket', 'Gift envelopes that arrive right on time');
+  SCENES.push({ title: 'WarmPocket', sub: 'Gift envelopes that arrive right on time' });
   await page.goto(APP, { waitUntil: 'networkidle', timeout: 30000 });
   await page.waitForTimeout(1800);
   await page.evaluate(() => window.scrollTo({ top: 0 }));
@@ -109,7 +107,7 @@ async function main() {
 
   // ---------- 3. connect wallet ----------
   log('act 3 · connect Adena wallet');
-  await caption(page, 'Connect the wallet', 'Adena · Gno.land testnet');
+  SCENES.push({ title: 'Connect the wallet', sub: 'Adena · Gno.land testnet' });
   await page.click('#walletBtn');
   await page.waitForTimeout(3000);
   const connected = await page.evaluate(() => {
@@ -121,7 +119,7 @@ async function main() {
 
   // ---------- 4. theme + plan form ----------
   log('act 4 · theme + recurring plan form');
-  await caption(page, 'Pick a theme and a schedule', 'Monthly · 6 installments · a time zone');
+  SCENES.push({ title: 'Pick a theme and a schedule', sub: 'Monthly · 6 installments · a time zone' });
   await page.click('.persona[data-theme="kids"]');
   await page.waitForTimeout(1200);
 
@@ -253,7 +251,7 @@ async function main() {
 
   // ---------- 7. my warmpockets ----------
   log('act 7 · my warmpockets list');
-  await caption(page, 'Progress is verifiable', 'Paid 1 / 6 · next unlock time');
+  SCENES.push({ title: 'Progress is verifiable', sub: 'Paid 1 / 6 · next unlock time' });
   await page.goto(APP, { waitUntil: 'networkidle' });
   await page.waitForTimeout(2000);
   await page.evaluate(() => {
@@ -264,13 +262,13 @@ async function main() {
 
   // ---------- 8. envelope animation styles ----------
   log('act 8 · six envelope styles');
-  await caption(page, 'Six envelope animations', 'classic · neon · paper · luxury gold · petal · coin');
+  SCENES.push({ title: 'Six envelope animations', sub: 'classic · neon · paper · luxury gold · petal · coin' });
   await page.goto(STYLES, { waitUntil: 'networkidle', timeout: 30000 });
   await page.waitForTimeout(3000);
 
   // ---------- 9. Chinese UI ----------
   log('act 9 · Chinese UI');
-  await caption(page, 'English first, Chinese on demand', 'One switch, links keep the language');
+  SCENES.push({ title: 'English first, Chinese on demand', sub: 'One switch, links keep the language' });
   await page.goto(APP, { waitUntil: 'networkidle' });
   await page.waitForTimeout(1500);
   await page.click('#langSwitch button[data-lang="zh"]');
@@ -283,7 +281,7 @@ async function main() {
   await sleep(2500);
 
   // ---------- save ----------
-  await caption(page, '');
+  SCENES.push({ title: '' });
   await page.waitForTimeout(2000);
   const videoPath = await video.path();
   await context.close();
