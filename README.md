@@ -145,12 +145,12 @@ gno test ./...
 
 - [x] Deployed on the Gno.land testnet with the deployment link (see above)
 - [x] Genuine Gno component: the `warmpocket` realm, callable and holding funds on chain
-- [x] README explaining what the project does and how to use it (this file + Chinese version)
+- [x] README explaining what the project does and how to use it (this file)
 - [x] Short project description (below)
 - [x] Public code repository — <https://github.com/Ekapetal/warmpocket> (this folder, without `node_modules` and without any wallet file)
-- [x] Demo video — `demo/warmpocket-demo-metallic.mp4` (93 seconds, real testnet transactions), ready to upload
+- [x] Demo video — `demo/warmpocket-demo-metallic.mp4` (93 seconds, real testnet transactions)
 - [x] Main site / homepage — <https://nomadlab.site>
-- [ ] Submit on DoraHacks before **December 18, 01:00 UTC** — upload the metallic video as the Demo Video
+- [x] Submitted to DoraHacks before **December 18, 01:00 UTC** — status: **Under Review**; build page: <https://dorahacks.io/build/53488>
 
 **Short description**
 
