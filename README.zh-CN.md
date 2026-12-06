@@ -32,17 +32,16 @@
 - 网络：Onyx / Test17（`onyx-1`）
 - RPC：`https://rpc.onyx.testnets.gno.land:443`
 - 合约路径：`gno.land/r/g1l4ummjltcfraqysyklw3vchf2vwl85fqnssupe/warmpocket`
-- 链上页面：<https://latest.testnets.gno.land/r/g1l4ummjltcfraqysyklw3vchf2vwl85fqnssupe/warmpocket>
-- 部署交易哈希：`4F466DBEAAC86B84097278F3B267C9763BFEA5184F4A088DE812BC1238DC56FB`
-- 部署高度：`1641986`
+- 链上页面：<https://latest.testnets.gno.land/r/g1l4ummjltcfraqysyklw3vchf2vwl85fqnssupe/warmpocketen>
+- 部署交易哈希：`622D145B88C263D6FA65A0F01178420C302BA7BC73529F6AC67F7E1140A8431D`
+- 部署高度：`1655670`
 
 示例数据（已上链）：
 
-- `welcome2026`：一次性红包，1 GNOT，已领取
-- `growth2026en2`：成长基金，0.5 GNOT × 6 期，每月可领，首期可立即领取
-- `claimtest025`：一次性红包，0.25 GNOT，已被领取人领走（可展示已领取状态）
-- `767dd61f668f26c6`：一次性红包，1.5 GNOT，未领取
-- `b77d22beb9f27603`：一次性红包，0.18 GNOT，未领取
+- `welcome2026` —— 一次性红包，1 GNOT，已领取
+- `grow2026plan` —— 成长基金，0.5 GNOT × 6 期，按月
+- `gift2023` —— 一次性红包，2 GNOT，已被领取
+- `plan2042` —— 成长基金，5 GNOT × 6 期，已领取首期
 
 ## 目录结构
 
@@ -52,8 +51,11 @@ warmpocket/
 ├── README.zh-CN.md        # 中文版
 ├── realm/
 │   ├── gnomod.toml
-│   ├── warmpocket.gno        # 核心合约
-│   └── warmpocket_test.gno   # 单元测试
+│   ├── warmpocket.gno        # 核心合约（旧路径）
+│   ├── warmpocket_test.gno   # 单元测试
+│   ├── gnomod-en.toml
+│   ├── warmpocketen.gno      # 实际部署的合约（英文链上页）
+│   └── warmpocketen_test.gno # 实际部署包的单元测试
 ├── web/
 │   ├── index.html            # 零依赖双语单页应用
 │   ├── envelope-styles.css   # 红包动画共享样式
@@ -135,6 +137,8 @@ gno test ./...
 
 ## 演示视频
 
+**观看：** [`demo/warmpocket-demo.mp4`](demo/warmpocket-demo.mp4)（97 秒，H.264，已烧录字幕）
+
 录制的演示视频完整走通 **Gno.land 测试网**流程，每一步都是**真实链上交易**（每笔都有可核验的 tx hash）：
 
 | 时间 | 画面 |
@@ -188,7 +192,7 @@ node scripts/record-demo.mjs --out demo
 
 - Gno 链无法主动定时转账，周期计划采用“到期后由领取人触发领取”的 pull 模型；创建者资金始终由合约托管，不会被自动划走。
 - 本项目部署在测试网；测试网可能重置，正式参赛提交前请再次确认部署链接可访问。
-- Gno realm 无法原地升级（重复部署会返回 `PkgExistError`）。已部署快照的 Render 标题仍为“暖袋 WarmPocket”，仓库源码已改为英文版；网页界面不受影响，始终支持双语切换。
+- Gno realm 无法原地升级（重复部署会返回 `PkgExistError`），因此线上 realm 使用全新包路径 `warmpocketen` 部署，其链上 Render 页面为英文优先；网页界面始终支持双语切换。
 - 网页依赖 Adena 浏览器扩展；无钱包时提供演示模式，但演示模式不产生链上交易。
 - 测试网 gas 成本不可忽略：单次领取约消耗 0.25 GNOT，录制演示建议使用较大金额（如 5 GNOT 以上），否则净额接近 0 容易被误解。
 - 公开代码仓库已就绪：<https://github.com/Ekapetal/warmpocket>。钱包说明文件必须排除在仓库之外。
