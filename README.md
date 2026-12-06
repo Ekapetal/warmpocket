@@ -30,8 +30,9 @@ The web app is English-first with a one-click Chinese switch (`EN / ZH`). The la
 ## Deployed address
 
 - Main site / homepage: <https://nomadlab.site>
-- Web app (subpage): <https://warmpocket.nomadlab.site>
-- Animation gallery: <https://warmpocket.nomadlab.site/envelope-styles>
+- WarmPocket homepage (subpage): <https://nomadlab.site/warmpocket>
+- Animation gallery: <https://nomadlab.site/envelope-styles>
+- Direct subdomain (backup): <https://warmpocket.nomadlab.site>
 - Network: Onyx / Test17 (`onyx-1`)
 - RPC: `https://rpc.onyx.testnets.gno.land:443`
 - Realm path: `gno.land/r/g1l4ummjltcfraqysyklw3vchf2vwl85fqnssupe/warmpocketen`
@@ -96,7 +97,7 @@ Safety constraints:
 
 ## Using the web app
 
-1. Open the live app at <https://warmpocket.nomadlab.site> (from the main site <https://nomadlab.site>). For local development only, serve `web/` from any static host — for example `python -m http.server 8777 --directory web` — then open `http://127.0.0.1:8777/index.html`.
+1. Open the live app at <https://nomadlab.site/warmpocket>. For local development only, serve `web/` from any static host — for example `python -m http.server 8777 --directory web` — then open `http://127.0.0.1:8777/index.html`.
 2. Use the page over `http://` or `https://`; the live HTTPS address is recommended. Adena cannot inject into `file://` pages or into embedded preview panels — if the status panel reports "not detected" while the extension icon is visible in your browser, copy the page URL and open it in a normal browser tab. The status panel reports extension / account / network separately and offers a **Copy page URL** button for this case.
 3. Without a connected wallet the app enters demo mode: full interaction, no on-chain transaction. The share dialog labels demo results explicitly so they are never mistaken for a real transfer.
 4. Click **Connect Adena Wallet** (with the official Adena icon); the wallet must be switched to the Onyx testnet (`onyx-1`). Approve the connection popup when it appears.
@@ -149,7 +150,7 @@ gno test ./...
 - [x] Short project description (below)
 - [x] Public code repository — <https://github.com/Ekapetal/warmpocket> (this folder, without `node_modules` and without any wallet file)
 - [x] Demo video — `demo/warmpocket-demo-metallic.mp4` (93 seconds, real testnet transactions)
-- [x] Main site / homepage — <https://nomadlab.site>
+- [x] Main site / homepage — <https://nomadlab.site>; WarmPocket subpage — <https://nomadlab.site/warmpocket>
 - [x] Submitted to DoraHacks before **December 18, 01:00 UTC** — status: **Under Review**; build page: <https://dorahacks.io/build/53488>
 
 **Short description**
