@@ -31,18 +31,17 @@ The web app is English-first with a one-click Chinese switch (`EN / 中文`). Th
 
 - Network: Onyx / Test17 (`onyx-1`)
 - RPC: `https://rpc.onyx.testnets.gno.land:443`
-- Realm path: `gno.land/r/g1l4ummjltcfraqysyklw3vchf2vwl85fqnssupe/warmpocket`
-- On-chain page: <https://latest.testnets.gno.land/r/g1l4ummjltcfraqysyklw3vchf2vwl85fqnssupe/warmpocket>
-- Deployment tx hash: `4F466DBEAAC86B84097278F3B267C9763BFEA5184F4A088DE812BC1238DC56FB`
-- Deployment height: `1641986`
+- Realm path: `gno.land/r/g1l4ummjltcfraqysyklw3vchf2vwl85fqnssupe/warmpocketen`
+- On-chain page: <https://latest.testnets.gno.land/r/g1l4ummjltcfraqysyklw3vchf2vwl85fqnssupe/warmpocketen>
+- Deployment tx hash: `622D145B88C263D6FA65A0F01178420C302BA7BC73529F6AC67F7E1140A8431D`
+- Deployment height: `1655670`
 
 Sample data (on chain):
 
 - `welcome2026` — one-off envelope, 1 GNOT, already claimed
-- `growth2026en2` — growth fund, 0.5 GNOT × 6 installments, first installment due immediately
-- `claimtest025` — one-off envelope, 0.25 GNOT, claimed by the recipient (shows a completed claim)
-- `767dd61f668f26c6` — one-off envelope, 1.5 GNOT, still open
-- `b77d22beb9f27603` — one-off envelope, 0.18 GNOT, still open
+- `grow2026plan` — growth fund, 0.5 GNOT × 6 installments, monthly
+- `gift2023` — one-off envelope, 2 GNOT, claimed by the recipient
+- `plan2042` — growth fund, 5 GNOT × 6 installments, first installment claimed
 
 ## Repository layout
 
@@ -52,8 +51,11 @@ warmpocket/
 ├── README.zh-CN.md        # Chinese version
 ├── realm/
 │   ├── gnomod.toml
-│   ├── warmpocket.gno        # core realm
-│   └── warmpocket_test.gno   # unit tests
+│   ├── warmpocket.gno        # core realm (legacy path)
+│   ├── warmpocket_test.gno   # unit tests
+│   ├── gnomod-en.toml
+│   ├── warmpocketen.gno      # the deployed realm (English render)
+│   └── warmpocketen_test.gno # unit tests for the deployed package
 ├── web/
 │   ├── index.html            # zero-dependency bilingual SPA
 │   ├── envelope-styles.css   # shared envelope animation styles
@@ -152,6 +154,8 @@ gno test ./...
 
 ## Demo video
 
+**Watch it:** [`demo/warmpocket-demo.mp4`](demo/warmpocket-demo.mp4) (97 seconds, H.264, burned-in captions)
+
 The recorded demo walks through the whole flow on the **Gno.land testnet**,
 with **real transactions** in every step (each one has a verifiable tx hash):
 
@@ -194,7 +198,7 @@ node scripts/record-demo.mjs --out demo
 
 - The Gno chain cannot push scheduled transfers. Recurring plans use a pull model: the recipient triggers each claim after it is due. Funds remain in the realm until claimed or canceled.
 - The project is deployed on a testnet, which may be reset. Re-check the deployment link before final submission.
-- Gno realms cannot be patched in place (`PkgExistError`). The deployed snapshot's Render heading still reads "暖袋 WarmPocket"; the repository source is English-first. The web UI is fully bilingual regardless of this snapshot.
+- Gno realms cannot be patched in place (`PkgExistError`), so the live realm is published under a fresh package path (`warmpocketen`) whose render page is English-first. The web UI stays fully bilingual.
 - The web app requires the Adena browser extension. Demo mode is available without a wallet but creates no on-chain transactions.
 - Testnet gas costs are not negligible: a single claim costs roughly 0.25 GNOT, so use larger amounts (5 GNOT or more) when recording, otherwise the net received looks near zero.
 
