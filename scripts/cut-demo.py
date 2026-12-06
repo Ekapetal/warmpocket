@@ -18,21 +18,24 @@ OUT = os.path.join(DEMO, "warmpocket-demo.mp4")
 
 # (start, end, title card shown at the bottom-left of the segment)
 SEGMENTS = [
-    (8, 15,   "WarmPocket | Gift envelopes that arrive right on time"),
-    (30, 40,  "Connect the wallet | Adena - Onyx testnet"),
-    (44, 53,  "Pick a theme and a schedule | Monthly - 6 installments - a time zone"),
-    (60, 67,  "Create the plan | One signed transaction, funds escrowed on chain"),
-    (74, 81,  "A recurring plan, confirmed on chain"),
-    (93, 100, "The recipient opens the link | A single clean claim page"),
-    (104, 113,"The envelope opens | Success card and confetti"),
-    (117, 126,"A plan installment is claimed | Paid 1/6"),
-    (134, 142,"Progress is verifiable | Paid 1/6 - next unlock time"),
-    (150, 158,"Six envelope animations | classic - neon - paper - luxury - petal - coin"),
-    (164, 173,"English first, Chinese on demand | One switch, links keep the language"),
+    (8, 15,   "WarmPocket", "Gift envelopes that arrive right on time"),
+    (22, 30,  "Connect the wallet", "Adena - Onyx testnet (onyx-1)"),
+    (32, 42,  "Pick a theme and a schedule", "Monthly - 6 installments - a first-claim time"),
+    (48, 55,  "Create the plan", "One signed transaction, funds escrowed on chain"),
+    (62, 70,  "The share link is ready", "One link, one clean claim page"),
+    (78, 88,  "A recurring plan, confirmed", "Monthly installments with an exact unlock time"),
+    (94, 102, "The recipient opens the link", "A dedicated page with a floating envelope"),
+    (104, 113,"The envelope opens", "Success card and confetti"),
+    (110, 114,"A plan installment is claimed", "Paid 1/6 - the next one unlocks on schedule"),
+    (117, 120,"My WarmPockets", "Every record, verifiable on chain"),
+    (120, 126,"Six envelope animations", "classic - neon - paper - luxury - petal - coin"),
+    (127, 133,"English first, Chinese on demand", "One switch, and shared links keep the language"),
 ]
 
 # In a filtergraph, Windows drive letters need the colon escaped and the
 # separators flipped to forward slashes.
+FRAME_W, FRAME_H = 1440, 900
+
 FONT = "C\\:/Windows/Fonts/segoeui.ttf"
 FONT_BOLD = "C\\:/Windows/Fonts/segoeuib.ttf"
 
@@ -61,42 +64,53 @@ def main():
 
     # Opening shot: the on-chain realm page, from its own recording.
     chain_out = os.path.join(work, "chain.mp4")
+    chain_box = 118
+    chain_plate_y = FRAME_H - chain_box - 34
+    chain_draw = (
+        f"drawbox=x=40:y={chain_plate_y}:w=780:h={chain_box}:color=black@0.86:t=fill"
+        f",drawbox=x=40:y={chain_plate_y}:w=780:h=3:color=white@0.55:t=fill"
+        f",drawtext=fontfile='{FONT_BOLD}':text='{esc('Every WarmPocket lives on chain')}':"
+        f"fontcolor=white:fontsize=34:shadowcolor=black@0.85:shadowx=0:shadowy=3:x=64:y={chain_plate_y + 26}"
+        f",drawtext=fontfile='{FONT}':text='{esc('Gno.land testnet - every gift is verifiable')}':"
+        f"fontcolor=white@0.88:fontsize=22:shadowcolor=black@0.85:shadowx=0:shadowy=2:x=64:y={FRAME_H - 58}"
+    )
     run([FF, "-y", "-ss", "6", "-t", "7", "-i", CHAIN_SRC,
          "-vf", "scale=1440:900:force_original_aspect_ratio=decrease,"
-                "pad=1440:900:(ow-iw)/2:(oh-ih)/2,"
-                "drawbox=x=0:y=h-150:w=iw:h=150:color=black@0.42:t=fill,"
-                f"drawtext=fontfile='{FONT_BOLD}':text='{esc('Every WarmPocket lives on chain')}':"
-                f"fontcolor=white:fontsize=30:x=56:y=h-108:shadowcolor=black@0.55:shadowx=2:shadowy=2,"
-                f"drawtext=fontfile='{FONT}':text='{esc('Gno.land testnet - every gift is verifiable')}':"
-                f"fontcolor=white@0.82:fontsize=20:x=56:y=h-64:shadowcolor=black@0.55:shadowx=2:shadowy=2",
+                f"pad=1440:900:(ow-iw)/2:(oh-ih)/2,{chain_draw}",
          "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
          "-pix_fmt", "yuv420p", "-an", chain_out], quiet=True)
     parts.append(chain_out)
     print("  segment chain: on-chain render page (own take)")
 
-    for i, (start, end, title) in enumerate(SEGMENTS):
+    for i, (start, end, main_t, sub_t) in enumerate(SEGMENTS):
         out = os.path.join(work, f"s{i:02d}.mp4")
-        # Split the caption into a bold line and a lighter second line.
-        if "|" in title:
-            main_t, sub_t = [x.strip() for x in title.split("|", 1)]
-        else:
-            main_t, sub_t = title, ""
 
+        # Caption styling:
+        #   - a rounded dark plate behind the text, so white type stays
+        #     readable over both the light hero and the dark chain page
+        #   - generous line spacing between the title and the sub-line
+        #   - a strong drop shadow on the glyphs themselves
+        box_h = 118
+        plate_y = FRAME_H - box_h - 34
+        title_y = plate_y + 26
+        sub_y = FRAME_H - 58
         draw = (
-            f"drawtext=fontfile='{FONT_BOLD}':text='{esc(main_t)}':"
-            f"fontcolor=white:fontsize=30:x=56:y=h-108:box=0:shadowcolor=black@0.55:shadowx=2:shadowy=2"
+            f"drawbox=x=40:y={plate_y}:w=760:h={box_h}:color=black@0.86:t=fill"
+            f",drawbox=x=40:y={plate_y}:w=760:h=3:color=white@0.55:t=fill"
+        )
+        draw += (
+            f",drawtext=fontfile='{FONT_BOLD}':text='{esc(main_t)}':"
+            f"fontcolor=white:fontsize=34:box=0:"
+            f"shadowcolor=black@0.85:shadowx=0:shadowy=3:"
+            f"x=64:y={title_y}"
         )
         if sub_t:
             draw += (
                 f",drawtext=fontfile='{FONT}':text='{esc(sub_t)}':"
-                f"fontcolor=white@0.82:fontsize=20:x=56:y=h-64:box=0:shadowcolor=black@0.55:shadowx=2:shadowy=2"
+                f"fontcolor=white@0.88:fontsize=22:box=0:"
+                f"shadowcolor=black@0.85:shadowx=0:shadowy=2:"
+                f"x=64:y={sub_y}"
             )
-        # A soft dark band behind the captions so they stay readable.
-        draw = (
-            f"drawbox=x=0:y=h-150:w=iw:h=150:color=black@0.42:t=fill,"
-            + draw
-        )
-
         run([FF, "-y", "-ss", str(start), "-t", str(end - start), "-i", SRC,
              "-vf", f"scale=1440:900:force_original_aspect_ratio=decrease,"
                     f"pad=1440:900:(ow-iw)/2:(oh-ih)/2,{draw}",
