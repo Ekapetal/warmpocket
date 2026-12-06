@@ -17,7 +17,7 @@ const REPO = 'warmpocket';
 const BRANCH = 'main';
 const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
 
-const TARGET_PATH = 'demo/warmpocket-demo.mp4';
+const TARGET_PATH = process.env.VIDEO_PATH || 'demo/warmpocket-demo.mp4';
 
 const raw = await readFile(TOKEN_FILE, 'utf8');
 const TOKEN = (raw.match(/github_pat_[A-Za-z0-9_]+/) || raw.match(/ghp_[A-Za-z0-9]{20,}/))[0];
@@ -43,7 +43,7 @@ async function api(method, path, body) {
   return json;
 }
 
-const src = join(ROOT, 'demo', 'warmpocket-demo.mp4');
+const src = join(ROOT, TARGET_PATH);
 const buf = await readFile(src);
 console.log(`uploading ${basename(src)} (${(buf.length / 1024 / 1024).toFixed(2)} MB)`);
 
@@ -73,7 +73,7 @@ console.log('tree:', newTree.sha);
 
 // 4. Commit.
 const newCommit = await api('POST', '/git/commits', {
-  message: 'docs: add the 97-second demo video (real testnet transactions)',
+  message: `docs: add ${basename(src)} (real testnet transactions)`,
   tree: newTree.sha,
   parents: [branch.object.sha],
 });
