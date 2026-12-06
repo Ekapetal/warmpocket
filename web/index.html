@@ -94,6 +94,8 @@
   .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
   .section-head h2{font-size:25px;margin:0;letter-spacing:-.5px}
   .section-head p{margin:6px 0 0;color:var(--muted);font-size:13px}
+  #styleSection .section-head > div{flex:1;min-width:0}
+  #styleSection .section-head .ghost-btn{flex-shrink:0;white-space:nowrap}
   .workspace{display:grid;grid-template-columns:1.25fr .75fr;gap:24px;align-items:start}
   .workspace>*{min-width:0}
 
@@ -527,6 +529,15 @@
     <div class="more-wrap"><button class="ghost-btn more-btn" id="moreGiftsBtn" style="display:none" data-i18n="showMore">Show more</button></div>
   </section>
 
+  <section class="card" id="styleSection" style="margin-top:26px">
+    <div class="section-head">
+      <div><h2 data-i18n="styleTitle">Envelope style</h2><p data-i18n="styleSub">Pick one of six animated looks.</p></div>
+      <a class="ghost-btn" href="envelope-styles.html" data-i18n="styleGallery">Open full gallery ↗</a>
+    </div>
+    <div class="theme-grid" id="styleGrid"></div>
+    <div class="hint" id="styleCurrentLabel"></div>
+  </section>
+
   <section class="card" id="studioSection" style="margin-top:26px">
     <div class="section-head"><div><h2 data-i18n="studioTitle">Theme studio</h2><p data-i18n="studioSub">Define colors, names, and tone for different people in your life</p></div></div>
     <div class="studio-grid">
@@ -660,6 +671,11 @@ const I18N = {
     showMore:'Show more ({n} more)', showLess:'Show less',
     refunded:'Canceled — unclaimed balance returned to the creator', oneTimePeriod:'one-time',
     studioTitle:'Theme studio', studioSub:'Define colors, names, and tone for different people in your life',
+    styleTitle:'Envelope style', styleSub:'Pick one of six animated looks. Your choice is saved in this browser and applied to the claim page.',
+    styleGallery:'Open full gallery ↗', styleCurrent:'Current style: ',
+    styleApplied:'Envelope style applied — preview and claim page updated',
+    styleNames:{classic:'Classic Glow',neon:'Neon Spark',paper:'Paper Craft',luxury:'Luxury Gold',petal:'Petal Dream',coin:'Coin Pop'},
+    styleDescs:{classic:'Warm orange-pink gradient with a gentle float.',neon:'Deep violet with cyan and pink pulses.',paper:'Kraft-paper texture with a red wax seal.',luxury:'Deep red with a gold edge and shimmer.',petal:'Soft pink and violet with drifting petals.',coin:'Playful blue-green with a 3D tilt.'},
     persona1Name:'Family Warmth', persona1Desc:'For parents, partners, and family. Homely tone, warm colors.',
     persona2Name:'Sweet Love', persona2Desc:'For the one you love. Everyday favor and small romances.',
     persona3Name:'Growing Up', persona3Desc:'A monthly growth fund that grows with them.',
@@ -752,6 +768,11 @@ const I18N = {
     showMore:'展开更多（还有 {n} 条）', showLess:'收起',
     refunded:'已取消，未领取余额已退回创建者', oneTimePeriod:'一次性',
     studioTitle:'主题工坊', studioSub:'为不同人群定义自己的颜色、称呼和祝福语气',
+    styleTitle:'信封款式', styleSub:'从六种动画风格中选一款。选择会保存在本浏览器，并自动应用到领取页。',
+    styleGallery:'打开完整设计页 ↗', styleCurrent:'当前款式：',
+    styleApplied:'信封款式已应用，预览和领取页已同步',
+    styleNames:{classic:'经典暖光',neon:'霓虹电光',paper:'手工纸感',luxury:'鎏金质感',petal:'花瓣梦境',coin:'弹跳金币'},
+    styleDescs:{classic:'橙粉渐变，轻柔上下浮动。',neon:'深紫底色配青粉霓虹脉冲。',paper:'牛皮纸纹理与红色蜡封。',luxury:'深红金边，流光扫过。',petal:'粉紫柔和缩放，花瓣飘落。',coin:'蓝绿配色，3D 倾斜弹跳。'},
     persona1Name:'家庭暖心', persona1Desc:'给父母、伴侣与家人。语气家常，颜色温暖。',
     persona2Name:'恋人甜蜜', persona2Desc:'给爱人。强调偏爱与日常的小浪漫。',
     persona3Name:'孩子成长', persona3Desc:'按月发放的成长基金，陪伴感优先。',
@@ -933,6 +954,7 @@ function applyI18n() {
   document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
   document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
   document.querySelectorAll('#langSwitch button').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+  renderStyleGrid();
 }
 
 function syncHomeLinks() {
@@ -1026,6 +1048,49 @@ function renderThemes() {
     card.onclick = () => applyTheme(card.dataset.theme);
     card.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); applyTheme(card.dataset.theme); } };
   });
+}
+
+const ENVELOPE_STYLES = [
+  {key:'classic',emoji:'🎁',a:'#ff7a59',b:'#ffb36b'},
+  {key:'neon',emoji:'⚡',a:'#6f5cff',b:'#ff5ec4'},
+  {key:'paper',emoji:'📦',a:'#f3dfb9',b:'#e9cfa0'},
+  {key:'luxury',emoji:'👑',a:'#7d1226',b:'#f0c56f'},
+  {key:'petal',emoji:'🌸',a:'#ffc0d9',b:'#d9c8ff'},
+  {key:'coin',emoji:'🪙',a:'#4aa3ff',b:'#7ee0c8'},
+];
+const ENV_STYLE_KEYS = ENVELOPE_STYLES.map(s => s.key);
+
+function currentEnvelopeStyle() {
+  let key = 'classic';
+  try { key = localStorage.getItem('warmpocket_envelope_style') || 'classic'; } catch (e) {}
+  return ENV_STYLE_KEYS.indexOf(key) >= 0 ? key : 'classic';
+}
+
+function applyEnvelopeStyle(key, notify) {
+  if (ENV_STYLE_KEYS.indexOf(key) < 0) key = 'classic';
+  try { localStorage.setItem('warmpocket_envelope_style', key); } catch (e) {}
+  ENV_STYLE_KEYS.forEach(k => document.body.classList.toggle('env-' + k, k === key));
+  renderStyleGrid();
+  updatePreview();
+  if (notify) toast(t('styleApplied'));
+}
+
+function renderStyleGrid() {
+  const grid = $('styleGrid');
+  if (!grid) return;
+  const cur = currentEnvelopeStyle();
+  const names = t('styleNames') || {}, descs = t('styleDescs') || {};
+  grid.innerHTML = ENVELOPE_STYLES.map(s => {
+    const active = s.key === cur;
+    return '<button type="button" class="theme-chip' + (active ? ' active' : '') + '" data-style="' + s.key + '"' + (active ? ' style="background:linear-gradient(135deg,' + s.a + ',' + s.b + ');color:#fff"' : '') + '>' +
+      '<span class="emoji">' + s.emoji + '</span>' + escapeHtml(names[s.key] || s.key) +
+      '<small>' + escapeHtml(descs[s.key] || '') + '</small></button>';
+  }).join('');
+  grid.querySelectorAll('[data-style]').forEach(btn => {
+    btn.onclick = () => applyEnvelopeStyle(btn.dataset.style, true);
+  });
+  const label = $('styleCurrentLabel');
+  if (label) label.textContent = t('styleCurrent') + (names[cur] || cur);
 }
 
 function periodText(period) {
@@ -1540,14 +1605,12 @@ function resetCustomTheme() {
 function init() {
   $('claimEmoji').innerHTML = GIFT_SVG;
   if (new URLSearchParams(location.search).get('c')) document.body.classList.add('claim-mode');
-  const envStyle = localStorage.getItem('warmpocket_envelope_style') || 'classic';
-  if (['classic','neon','paper','luxury','petal','coin'].indexOf(envStyle) >= 0) document.body.classList.add('env-' + envStyle);
   loadCustomTheme();
   applyI18n();
   syncHomeLinks();
   syncDefaultTexts(true);
   renderThemes();
-  updatePreview();
+  applyEnvelopeStyle(currentEnvelopeStyle(), false);
   $('startInput').value = new Date(Date.now() + 86400000).toISOString().slice(0,10);
 
   $('langSwitch').querySelectorAll('button').forEach(b => b.onclick = () => setLang(b.dataset.lang));
