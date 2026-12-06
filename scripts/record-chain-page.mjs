@@ -13,7 +13,7 @@ const HERE = resolve(fileURLToPath(new URL('.', import.meta.url)));
 const ROOT = resolve(HERE, '..');
 const OUT = resolve(ROOT, 'demo', 'chain');
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const CHAIN = 'https://latest.testnets.gno.land/r/g1l4ummjltcfraqysyklw3vchf2vwl85fqnssupe/warmpocket';
+const CHAIN = 'https://latest.testnets.gno.land/r/g1l4ummjltcfraqysyklw3vchf2vwl85fqnssupe/warmpocketen';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
