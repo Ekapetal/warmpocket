@@ -9,7 +9,43 @@ Requires a full ffmpeg build (libx264 + drawtext).
 """
 import subprocess, os, re, shutil, glob
 
-FF = r"C:\Users\AimeeSong\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg.Shared_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.1-full_build-shared\bin\ffmpeg.exe"
+
+def find_ffmpeg():
+    """Locate a full ffmpeg build (needs libx264 + drawtext).
+
+    The ffmpeg bundled with Playwright is a stripped build without those
+    features, so it cannot be used here. Set FFMPEG_BIN to override the search.
+    """
+    env = os.environ.get("FFMPEG_BIN")
+    if env:
+        return env
+
+    candidates = []
+    winget = os.path.expandvars(
+        r"%LOCALAPPDATA%\Microsoft\WinGet\Packages\Gyan.FFmpeg.Shared_Microsoft.Winget.Source_8wekyb3d8bbwe"
+    )
+    if os.path.isdir(winget):
+        for d in os.listdir(winget):
+            binp = os.path.join(winget, d, "bin")
+            if os.path.isdir(binp):
+                candidates.append(os.path.join(binp, "ffmpeg.exe"))
+    for name in ("ffmpeg", "ffmpeg.exe"):
+        found = shutil.which(name)
+        if found:
+            candidates.append(found)
+
+    for c in candidates:
+        if os.path.isfile(c):
+            return c
+
+    raise SystemExit(
+        "A full ffmpeg build is required (libx264 + drawtext).\n"
+        "Install one with: winget install Gyan.FFmpeg.Shared\n"
+        "or set FFMPEG_BIN to the ffmpeg executable."
+    )
+
+
+FF = find_ffmpeg()
 DEMO = r"F:\dorahacks\3.Gnome Tavern(4585907)\warmpocket\demo"
 SRC = os.path.join(DEMO, "warmpocket-demo-raw.webm")
 # The on-chain page is its own take because gnoweb renders slowly.
