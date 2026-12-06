@@ -11,9 +11,9 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
 const workspace = path.resolve(root, '..');
 const keyFile = path.join(workspace, 'Adena wallet 4585907@qq.com.txt');
-const source = path.join(root, 'realm', 'warmpocket.gno');
+const source = process.env.REALM_SRC || path.join(root, 'realm', 'warmpocket.gno');
 
-const PKG_PATH = 'gno.land/r/g1l4ummjltcfraqysyklw3vchf2vwl85fqnssupe/warmpocket';
+const PKG_PATH = 'gno.land/r/g1l4ummjltcfraqysyklw3vchf2vwl85fqnssupe/warmpocketen';
 const RPC = 'https://rpc.onyx.testnets.gno.land:443';
 
 const note = fs.readFileSync(keyFile, 'utf8');
@@ -32,10 +32,10 @@ console.log('Deployer:', address);
 console.log('Balance :', await wallet.getBalance('ugnot'), 'ugnot');
 
 const pkg = {
-  name: 'warmpocket',
+  name: 'warmpocketen',
   path: PKG_PATH,
   files: [
-    { name: 'gnomod.toml', body: fs.readFileSync(path.join(root, 'realm', 'gnomod.toml'), 'utf8') },
+    { name: 'gnomod.toml', body: fs.readFileSync(path.join(path.dirname(source), 'gnomod.toml'), 'utf8') },
     { name: 'warmpocket.gno', body: fs.readFileSync(source, 'utf8') },
   ],
 };
