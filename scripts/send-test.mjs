@@ -16,7 +16,7 @@ const note = fs.readFileSync(path.join(workspace, 'Adena wallet 4585907@qq.com.t
 const match = note.match(/private\s*key:\s*([0-9a-fA-F]{64})/i);
 if (!match) throw new Error('Private key not found');
 
-const PKG_PATH = 'gno.land/r/g1l4ummjltcfraqysyklw3vchf2vwl85fqnssupe/warmpocket';
+const PKG_PATH = 'gno.land/r/g1l4ummjltcfraqysyklw3vchf2vwl85fqnssupe/warmpocketen';
 const RPC = 'https://rpc.onyx.testnets.gno.land:443';
 const provider = await GnoJSONRPCProvider.create(RPC);
 const wallet = await GnoWallet.fromPrivateKey(new Uint8Array(Buffer.from(match[1], 'hex')));
