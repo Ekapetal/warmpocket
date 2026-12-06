@@ -1,12 +1,12 @@
 # WarmPocket
 
-**English** · [中文版](README.zh-CN.md)
+**English**
 
 On-chain gift envelopes and recurring care plans, deployed on the Gno.land testnet. Create a one-off envelope, or a growth fund / allowance / reward that unlocks monthly, quarterly, or yearly. The recipient opens a link and claims; the creator can cancel at any time and reclaim every unclaimed installment.
 
 This project is an entry for the Gnome Tavern Hackathon. **The project name does not use a Gno prefix**, and no wording implies official endorsement.
 
-The web app is English-first with a one-click Chinese switch (`EN / 中文`). The language choice is saved locally and can also be preselected with `?lang=zh`; shared claim links preserve this choice.
+The web app is English-first with a one-click Chinese switch (`EN / ZH`). The language choice is saved locally and can also be preselected with `?lang=zh`; shared claim links preserve this choice.
 
 ## What it does
 
@@ -104,7 +104,7 @@ Safety constraints:
 6. Instant gift: create and copy the link from the share dialog. A friend opens `?c=<code>` and claims.
 7. Recurring care: choose monthly / quarterly / yearly, the number of installments, the first claim date, the first claim **time**, and the **time zone**. The panel below the form shows the exact unlock moment. Each installment is claimed by the recipient when due.
 8. The creator can cancel and refund from **My WarmPockets** (the list shows the four most recent records first, with a **Show more** toggle).
-9. Switch between **EN** and **中文** in the top bar. The choice is remembered and included in shared links.
+9. Switch between **EN** and **ZH** in the top bar. The choice is remembered and included in shared links.
 
 Read-only queries use the RPC `vm/qeval` endpoint — no wallet and no gas required:
 
