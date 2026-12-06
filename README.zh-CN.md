@@ -29,9 +29,12 @@
 
 ## 已部署地址
 
+- 主站 / 主页：<https://nomadlab.site>
+- 网页应用（子页面）：<https://warmpocket.nomadlab.site>
+- 动画展示页：<https://warmpocket.nomadlab.site/envelope-styles>
 - 网络：Onyx / Test17（`onyx-1`）
 - RPC：`https://rpc.onyx.testnets.gno.land:443`
-- 合约路径：`gno.land/r/g1l4ummjltcfraqysyklw3vchf2vwl85fqnssupe/warmpocket`
+- 合约路径：`gno.land/r/g1l4ummjltcfraqysyklw3vchf2vwl85fqnssupe/warmpocketen`
 - 链上页面：<https://latest.testnets.gno.land/r/g1l4ummjltcfraqysyklw3vchf2vwl85fqnssupe/warmpocketen>
 - 部署交易哈希：`622D145B88C263D6FA65A0F01178420C302BA7BC73529F6AC67F7E1140A8431D`
 - 部署高度：`1655670`
@@ -137,7 +140,7 @@ gno test ./...
 
 ## 演示视频
 
-**观看：** [`demo/warmpocket-demo.mp4`](demo/warmpocket-demo.mp4)（97 秒，H.264，已烧录字幕）
+**参赛视频：** [`demo/warmpocket-demo-metallic.mp4`](demo/warmpocket-demo-metallic.mp4)（93 秒，H.264，无背景金属字幕）。旧版 `warmpocket-demo.mp4` 与 `warmpocket-demo-gray-shadow.mp4` 保留供对比。
 
 录制的演示视频完整走通 **Gno.land 测试网**流程，每一步都是**真实链上交易**（每笔都有可核验的 tx hash）：
 
@@ -181,8 +184,9 @@ node scripts/record-demo.mjs --out demo
 - [x] 说明项目做什么、如何使用的 README（本文件 + 英文版）
 - [x] 简短项目描述（见下文）
 - [x] 公开代码仓库 —— <https://github.com/Ekapetal/warmpocket>（本目录，不含 `node_modules` 与任何钱包文件）
-- [ ] 演示视频 —— 按上面的脚本录制并上传
-- [ ] 在 **12 月 18 日 01:00 UTC** 前于 DoraHacks 提交
+- [x] 演示视频 —— `demo/warmpocket-demo-metallic.mp4`（93 秒，真实测试网交易），可上传
+- [x] 主站 / 主页 —— <https://nomadlab.site>
+- [ ] 在 **12 月 18 日 01:00 UTC** 前于 DoraHacks 提交，演示视频上传 metallic 版本
 
 **简短描述（英文）**
 
