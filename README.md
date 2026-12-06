@@ -96,8 +96,8 @@ Safety constraints:
 
 ## Using the web app
 
-1. Serve `web/` from any static host — for example `python -m http.server 8777 --directory web`, then open `http://127.0.0.1:8777/index.html`.
-2. Open the page over `http://` or `https://` (a local server is fine). Adena cannot inject into `file://` pages or into embedded preview panels — if the status panel reports "not detected" while the extension icon is visible in your browser, copy the page URL and open it in a normal browser tab. The status panel reports extension / account / network separately and offers a **Copy page URL** button for this case.
+1. Open the live app at <https://warmpocket.nomadlab.site> (from the main site <https://nomadlab.site>). For local development only, serve `web/` from any static host — for example `python -m http.server 8777 --directory web` — then open `http://127.0.0.1:8777/index.html`.
+2. Use the page over `http://` or `https://`; the live HTTPS address is recommended. Adena cannot inject into `file://` pages or into embedded preview panels — if the status panel reports "not detected" while the extension icon is visible in your browser, copy the page URL and open it in a normal browser tab. The status panel reports extension / account / network separately and offers a **Copy page URL** button for this case.
 3. Without a connected wallet the app enters demo mode: full interaction, no on-chain transaction. The share dialog labels demo results explicitly so they are never mistaken for a real transfer.
 4. Click **Connect Adena Wallet** (with the official Adena icon); the wallet must be switched to the Onyx testnet (`onyx-1`). Approve the connection popup when it appears.
 5. Choose an audience theme, then fill in the title, message, and amount.
