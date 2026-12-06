@@ -1,4 +1,7 @@
 node_modules/
+.wrangler/
+__pycache__/
+*.pyc
 *.log
 .env
 *Adena wallet*
