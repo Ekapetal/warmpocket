@@ -150,17 +150,45 @@ gno test ./...
 
 > WarmPocket turns gifting into a scheduled, verifiable on-chain promise: send a one-off envelope, or set a monthly / quarterly / yearly care plan with a precise unlock date, time, and time zone. The recipient claims from a single clean link, the creator can cancel and refund at any time, and every step is verifiable on Gno.land.
 
-## Demo video script (60–90 seconds)
+## Demo video
 
-1. 0–10s — open the on-chain page `gno.land/r/.../warmpocket`; point out the gift count and the sample envelopes.
-2. 10–25s — open the web app, connect Adena, choose the "Growing Up" theme, and create a 0.5 GNOT × 6 installment plan with a first claim time.
-3. 25–40s — show the share dialog with the generated link, copy it, open it in a new tab, and show the dedicated claim page.
-4. 40–60s — click Claim, show the Adena approval popup, then the success card with confetti; return to the creator view and show "Paid 1/6".
-5. 60–75s — click "Cancel & refund" and show the balance returning on chain.
-6. 75–90s — run a `vm/qeval` query and explain that all state is independently verifiable.
-7. Optional — switch to `中文` for 5 seconds to show the bilingual interface, and open `envelope-styles.html` to show the six envelope animations.
+The recorded demo walks through the whole flow on the **Gno.land testnet**,
+with **real transactions** in every step (each one has a verifiable tx hash):
 
-Use a testnet wallet when recording. Never film the mnemonic or private key file.
+| Time | Scene |
+| --- | --- |
+| 0–4s | The on-chain render page — the gift count and sample envelopes |
+| 4–11s | The web app home: *Put your heart into an envelope that keeps time* |
+| 11–21s | The wallet connects to the Onyx testnet (`onyx-1`) |
+| 21–30s | Pick the "Growing Up" theme and set a monthly schedule, 6 installments, a first-claim date and a time zone |
+| 30–37s | Create the plan — one signed transaction, funds escrowed on chain — and the share dialog appears with the link |
+| 37–44s | A second transaction: a recurring plan is created and confirmed |
+| 44–51s | The recipient opens the claim link: a dedicated page with a floating envelope |
+| 51–60s | The envelope opens — the success card and confetti |
+| 60–69s | A plan installment is claimed; the status reads **Paid 1/6** |
+| 69–77s | *My WarmPockets*: every record with its progress and next unlock time |
+| 77–85s | The six envelope animation styles |
+| 85–94s | The bilingual interface — English first, one-click Chinese |
+
+Every number on screen is real. The plan in the video escrowed 5 GNOT × 6
+installments, one installment was claimed, and the remaining balance stayed in
+the realm.
+
+To record it yourself:
+
+```sh
+# 1. Serve the web app
+python -m http.server 8777 --directory web
+
+# 2. Start the local wallet bridge (signs and broadcasts real transactions)
+node scripts/wallet-bridge.mjs
+
+# 3. Record
+npm install --prefix scripts playwright-core
+node scripts/record-demo.mjs --out demo
+```
+
+`scripts/cut-demo.py` trims the raw take down to the final cut.
 
 ## Known limitations
 
